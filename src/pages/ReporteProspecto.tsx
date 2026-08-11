@@ -1,9 +1,9 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { NoticiasZonaList } from "@/components/reporte/NoticiasZonaList";
-import { getProspecto, ZONA_LABEL, ZONA_REGIONES } from "@/data/prospectosMineria";
+import { getProspecto, ZONA_LABEL } from "@/data/prospectosMineria";
 import { recomendacionesSeguridad } from "@/data/contenidoReporteMineria";
 import { trackPageView } from "@/lib/analytics";
 import { ShieldCheck, type LucideIcon } from "lucide-react";
@@ -17,14 +17,9 @@ export default function ReporteProspecto() {
     trackPageView(`/reporte/${prospectoId ?? ""}`);
   }, [prospectoId]);
 
-  const regionesNacionales = useMemo(
-    () => Object.values(ZONA_REGIONES).flat(),
-    [],
-  );
-
   if (!prospecto) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-background">
+      <div className="k2-landing min-h-screen flex items-center justify-center p-6 bg-background">
         <Card className="k2-tech-card max-w-md w-full">
           <CardContent className="p-8 text-center space-y-2">
             <h1 className="text-xl font-semibold">Reporte no encontrado</h1>
@@ -36,19 +31,17 @@ export default function ReporteProspecto() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="bg-sidebar text-sidebar-foreground">
+    <div className="k2-landing min-h-screen bg-background">
+      <header className="bg-background-elev text-foreground">
         <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7">
           <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-              Inteligencia de riesgo · Sector minero
-            </div>
-            <div className="mt-0.5 text-lg font-semibold text-white">K2 · Reporte de Riesgo</div>
-            <div className="text-xs text-sidebar-foreground/70">{prospecto.empresa} · {ZONA_LABEL[prospecto.zona]}</div>
+            <span className="eyebrow">Inteligencia de riesgo · Sector minero</span>
+            <div className="mt-1.5 text-lg font-semibold text-white">K2 · Reporte de Riesgo</div>
+            <div className="text-xs text-foreground/70">{prospecto.empresa} · {ZONA_LABEL[prospecto.zona]}</div>
           </div>
         </div>
-        <div className="h-px bg-gradient-to-r from-primary/70 via-primary/10 to-transparent" />
+        <div className="cyan-divider" />
       </header>
 
       <main className="max-w-3xl mx-auto p-6 md:p-10 space-y-6">
@@ -61,7 +54,6 @@ export default function ReporteProspecto() {
         <NoticiasZonaList
           zona={prospecto.zona}
           subtituloNoticias={`Relevantes para la operación en ${prospecto.region}`}
-          regionesNacionales={regionesNacionales}
         />
 
         <Separator className="bg-border/60" />

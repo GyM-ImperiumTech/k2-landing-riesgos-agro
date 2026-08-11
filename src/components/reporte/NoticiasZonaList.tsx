@@ -6,10 +6,21 @@ import { noticiasPorZona, noticiasGlobales, analisisPorZona } from "@/data/conte
 import type { ZonaMinera } from "@/types/k2";
 import { Newspaper, Globe2, MapPinned, TrendingUp, type LucideIcon } from "lucide-react";
 
-export function NoticiasZonaList({ zona, subtituloNoticias, regionesNacionales }: {
+// Regiones con actividad reportada realmente (derivadas de las noticias de
+// cada zona), no todas las regiones del país — así el mapa distingue dónde
+// hay actividad reportada de dónde no.
+const REGIONES_CON_ACTIVIDAD = Array.from(
+  new Set(
+    Object.values(noticiasPorZona)
+      .flat()
+      .map((n) => n.region)
+      .filter((r): r is string => Boolean(r)),
+  ),
+);
+
+export function NoticiasZonaList({ zona, subtituloNoticias }: {
   zona: ZonaMinera;
   subtituloNoticias?: string;
-  regionesNacionales: string[];
 }) {
   const noticiasZona = noticiasPorZona[zona];
 
@@ -26,7 +37,7 @@ export function NoticiasZonaList({ zona, subtituloNoticias, regionesNacionales }
 
       {/* (b) Mapa de riesgo de noticias a nivel nacional */}
       <Section icon={MapPinned} title="Mapa de riesgo nacional" subtitle="Zonas con actividad reportada en todo el país, no solo la de su operación">
-        <SimpleMap active={regionesNacionales} zona={zona} className="h-auto" />
+        <SimpleMap active={REGIONES_CON_ACTIVIDAD} zona={zona} className="h-auto" />
       </Section>
 
       <Separator className="bg-border/60" />

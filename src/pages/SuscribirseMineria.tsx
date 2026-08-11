@@ -53,7 +53,7 @@ export default function SuscribirseMineria() {
 
   if (zonaAsignada) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-background">
+      <div className="k2-landing min-h-screen flex items-center justify-center p-6 bg-background">
         <Card className="k2-tech-card max-w-md w-full">
           <CardContent className="p-8 text-center space-y-4">
             <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
@@ -70,18 +70,16 @@ export default function SuscribirseMineria() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="bg-sidebar text-sidebar-foreground">
+    <div className="k2-landing min-h-screen bg-background">
+      <header className="bg-background-elev text-foreground">
         <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7">
           <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-              Inteligencia de riesgo · Sector minero
-            </div>
-            <div className="mt-0.5 text-lg font-semibold text-white">K2 · Reporte de Riesgo Minero</div>
+            <span className="eyebrow">Inteligencia de riesgo · Sector minero</span>
+            <div className="mt-1.5 text-lg font-semibold text-white">K2 · Reporte de Riesgo Minero</div>
           </div>
         </div>
-        <div className="h-px bg-gradient-to-r from-primary/70 via-primary/10 to-transparent" />
+        <div className="cyan-divider" />
       </header>
 
       <main className="max-w-2xl mx-auto p-6 md:p-10">

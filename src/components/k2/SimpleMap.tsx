@@ -34,10 +34,13 @@ const REGION_POS: Record<string, { x: number; y: number }> = {
   Tacna: { x: 80, y: 296 },
 };
 
+// Colores de leyenda fijos por zona: no dependen de --primary (que cambia de
+// turquesa a dorado dentro de .k2-landing) para que las 3 zonas se mantengan
+// siempre distinguibles entre sí, sin importar el tema en el que se monte el mapa.
 const ZONE_COLOR: Record<ZonaMinera, string> = {
-  norte: "hsl(var(--primary))",
-  centro: "hsl(var(--gold))",
-  sur: "hsl(var(--p2))",
+  norte: "hsl(181 73% 58%)", // turquesa — estable en ambos temas
+  centro: "hsl(var(--gold))", // dorado
+  sur: "hsl(262 70% 62%)", // violeta — distinguible de dorado/naranja/rojo de severidad
 };
 
 const PERU_SILHOUETTE =

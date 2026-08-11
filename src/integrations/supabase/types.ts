@@ -417,6 +417,7 @@ export type Database = {
         Row: {
           activo: boolean
           cargo: string | null
+          celular: string | null
           created_at: string
           email: string
           empresa: string | null
@@ -425,10 +426,12 @@ export type Database = {
           regiones: string[]
           sectores: string[]
           updated_at: string
+          zona: string | null
         }
         Insert: {
           activo?: boolean
           cargo?: string | null
+          celular?: string | null
           created_at?: string
           email: string
           empresa?: string | null
@@ -437,10 +440,12 @@ export type Database = {
           regiones?: string[]
           sectores?: string[]
           updated_at?: string
+          zona?: string | null
         }
         Update: {
           activo?: boolean
           cargo?: string | null
+          celular?: string | null
           created_at?: string
           email?: string
           empresa?: string | null
@@ -449,6 +454,7 @@ export type Database = {
           regiones?: string[]
           sectores?: string[]
           updated_at?: string
+          zona?: string | null
         }
         Relationships: []
       }

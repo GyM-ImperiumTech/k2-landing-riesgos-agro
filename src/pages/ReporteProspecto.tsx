@@ -2,13 +2,11 @@ import { useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { SimpleMap } from "@/components/k2/SimpleMap";
-import { NoticiaCard } from "@/components/k2/NoticiaCard";
-import { getProspecto } from "@/data/prospectosMineria";
-import { ZONA_LABEL, ZONA_REGIONES } from "@/data/prospectosMineria";
-import { noticiasPorZona, noticiasGlobales, analisisPorZona, recomendacionesSeguridad } from "@/data/contenidoReporteMineria";
+import { NoticiasZonaList } from "@/components/reporte/NoticiasZonaList";
+import { getProspecto, ZONA_LABEL, ZONA_REGIONES } from "@/data/prospectosMineria";
+import { recomendacionesSeguridad } from "@/data/contenidoReporteMineria";
 import { trackPageView } from "@/lib/analytics";
-import { ShieldCheck, Newspaper, Globe2, MapPinned, TrendingUp, type LucideIcon } from "lucide-react";
+import { ShieldCheck, type LucideIcon } from "lucide-react";
 import k2LogoAsset from "@/assets/k2-logo.png.asset.json";
 
 export default function ReporteProspecto() {
@@ -37,8 +35,6 @@ export default function ReporteProspecto() {
     );
   }
 
-  const noticiasZona = noticiasPorZona[prospecto.zona];
-
   return (
     <div className="min-h-screen bg-muted/30">
       <header className="bg-sidebar text-sidebar-foreground py-6 px-6">
@@ -58,43 +54,11 @@ export default function ReporteProspecto() {
           </CardContent>
         </Card>
 
-        {/* (a) Noticias personalizadas de la zona de esta empresa */}
-        <Section icon={Newspaper} title={`Noticias de ${ZONA_LABEL[prospecto.zona]}`} subtitle={`Relevantes para la operación en ${prospecto.region}`}>
-          <div className="space-y-3">
-            {noticiasZona.map((n, i) => <NoticiaCard key={i} noticia={n} />)}
-          </div>
-        </Section>
-
-        <Separator />
-
-        {/* (b) Mapa de riesgo de noticias a nivel nacional */}
-        <Section icon={MapPinned} title="Mapa de riesgo nacional" subtitle="Zonas con actividad reportada en todo el país, no solo la de su operación">
-          <SimpleMap active={regionesNacionales} className="h-56" />
-          <div className="mt-3 grid gap-2 sm:grid-cols-3 text-xs">
-            {(Object.keys(ZONA_LABEL) as (keyof typeof ZONA_LABEL)[]).map((z) => (
-              <div key={z} className={`rounded-md border p-2 ${z === prospecto.zona ? "border-primary bg-primary/5" : "bg-card"}`}>
-                <div className="font-semibold">{ZONA_LABEL[z]}{z === prospecto.zona ? " (su zona)" : ""}</div>
-                <div className="text-muted-foreground">{ZONA_REGIONES[z].join(", ")}</div>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        <Separator />
-
-        {/* (c) Noticias relevantes a nivel global */}
-        <Section icon={Globe2} title="Panorama global" subtitle="Noticias internacionales con posible impacto en el sector minero">
-          <div className="space-y-3">
-            {noticiasGlobales.map((n, i) => <NoticiaCard key={i} noticia={n} />)}
-          </div>
-        </Section>
-
-        <Separator />
-
-        {/* (d) Breve análisis o proyecciones */}
-        <Section icon={TrendingUp} title="Análisis y proyección" subtitle={`Lectura de K2 para ${ZONA_LABEL[prospecto.zona]}`}>
-          <p className="text-sm">{analisisPorZona[prospecto.zona]}</p>
-        </Section>
+        <NoticiasZonaList
+          zona={prospecto.zona}
+          subtituloNoticias={`Relevantes para la operación en ${prospecto.region}`}
+          regionesNacionales={regionesNacionales}
+        />
 
         <Separator />
 

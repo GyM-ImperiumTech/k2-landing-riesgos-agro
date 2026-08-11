@@ -9,8 +9,9 @@ Plataforma de monitoreo/inteligencia de riesgo para K2 Seguridad y Resguardo. Re
 - `src/types/k2.ts` — tipos de dominio.
 - `supabase/` — migraciones y funciones edge (ingesta, clasificación, generación de entregables).
 
-Rutas públicas (sin layout/login): `/login`, `/suscribirse`, `/reporte/:prospectoId`.
+Rutas públicas (sin layout/login): `/login`, `/suscribirse`, `/suscribirse-mineria`, `/reporte/:prospectoId`, `/reporte/zona/:zona`.
 
 <!-- vulcano:log -->
 - 2026-08-11 — Se creó la landing pública `/reporte/:prospectoId` de prospección minera (10 empresas, zonas norte/centro/sur) con noticias de zona, mapa de riesgo nacional, noticias globales, análisis y recomendaciones; se dejó preparado (sin activar) el bloque de Google Analytics (archivos clave: src/pages/ReporteProspecto.tsx, src/data/prospectosMineria.ts, src/data/contenidoReporteMineria.ts, src/lib/analytics.ts, src/types/k2.ts, src/App.tsx)
+- 2026-08-11 — Se amplió la clasificación de zona minera a todos los departamentos relevantes del Perú (`getZonaByUbicacion`, con test), se agregó el formulario público `/suscribirse-mineria` que clasifica al suscriptor por zona (migración `zona`/`celular` en `subscribers`), se extrajo el bloque de noticias/mapa/análisis a `NoticiasZonaList` y se creó la pantalla pública `/reporte/zona/:zona`; se agregó `casosExitoMineria.ts` con casos de éxito placeholder por zona (archivos clave: src/data/prospectosMineria.ts, src/pages/SuscribirseMineria.tsx, src/components/reporte/NoticiasZonaList.tsx, src/pages/NoticiasZona.tsx, src/data/casosExitoMineria.ts, supabase/migrations/20260811161500_*.sql, src/App.tsx)
 <!-- /vulcano:log -->

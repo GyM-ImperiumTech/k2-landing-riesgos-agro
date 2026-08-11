@@ -8,8 +8,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ShieldCheck, ExternalLink } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { prospectosMineria } from "@/data/prospectosMineria";
+
+const PAGINAS_PUBLICAS = [
+  { label: "Formulario de suscripción minera", href: "/suscribirse-mineria" },
+  { label: "Noticias por zona — Norte", href: "/reporte/zona/norte" },
+  { label: "Noticias por zona — Centro", href: "/reporte/zona/centro" },
+  { label: "Noticias por zona — Sur", href: "/reporte/zona/sur" },
+  {
+    label: `Reporte de ejemplo — ${prospectosMineria[0].empresa}`,
+    href: `/reporte/${prospectosMineria[0].id}`,
+  },
+];
 
 const PALETTE_PRIMARIO = [
   { name: "Grafito ejecutivo", hsl: "220 35% 18%" },
@@ -68,6 +80,19 @@ export default function Configuracion() {
         </TabsList>
 
         <TabsContent value="operacion" className="space-y-3">
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-base">Páginas públicas</CardTitle><p className="text-xs text-muted-foreground">Previsualice las pantallas públicas tal como las ve un suscriptor o prospecto. Cada enlace abre en una pestaña nueva.</p></CardHeader>
+            <CardContent className="grid gap-2 sm:grid-cols-2">
+              {PAGINAS_PUBLICAS.map((p) => (
+                <a key={p.href} href={p.href} target="_blank" rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2 rounded-md border bg-muted/20 p-3 text-sm hover:bg-muted/40 transition-colors">
+                  <span>{p.label}</span>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </a>
+              ))}
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-base">Modo prueba</CardTitle></CardHeader>
             <CardContent className="space-y-3">

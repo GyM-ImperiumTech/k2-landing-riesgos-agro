@@ -210,6 +210,26 @@ export interface Subscriber {
 
 export type LandingSectorKey = "mineria" | "agroindustria" | "lima";
 
+// Prospección minera — reporte personalizado por empresa/zona (enlace enviado manualmente por correo)
+export type ZonaMinera = "norte" | "centro" | "sur";
+
+export interface ProspectoMinero {
+  id: string;
+  empresa: string;
+  zona: ZonaMinera;
+  region: string;
+}
+
+export interface NoticiaReporte {
+  titulo: string;
+  resumen: string;
+  fecha: string;
+  fuente: string;
+  url?: string;
+  prioridad: Priority;
+  region?: string;
+}
+
 export interface LandingLead {
   id: string;
   sector: LandingSectorKey;

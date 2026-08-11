@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import AppLayout from "@/layouts/AppLayout";
 import Login from "@/pages/Login";
 import Suscribirse from "@/pages/Suscribirse";
+import ReporteProspecto from "@/pages/ReporteProspecto";
 import Inicio from "@/pages/Inicio";
 import Noticias from "@/pages/Noticias";
 import ReporteEditor from "@/pages/ReporteEditor";
@@ -33,6 +34,7 @@ const App = () => (
           <Route path="/" element={<Navigate to="/inicio" replace />} />
           <Route path="/login" element={<Login />} />
           <Route path="/suscribirse" element={<Suscribirse />} />
+          <Route path="/reporte/:prospectoId" element={<ReporteProspecto />} />
           <Route element={<AppLayout />}>
             <Route path="/inicio" element={<Inicio />} />
             <Route path="/noticias" element={<Noticias />} />

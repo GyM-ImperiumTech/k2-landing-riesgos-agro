@@ -1,0 +1,16 @@
+{
+  "services": [
+    {
+      "name": "web",
+      "command": "npm run dev -- --port 5173",
+      "port": 5173,
+      "url": "http://localhost:5173",
+      "type": "static",
+      "ready_check": "/",
+      "first_run_setup": [
+        "npm install"
+      ],
+      "primary": true
+    }
+  ]
+}

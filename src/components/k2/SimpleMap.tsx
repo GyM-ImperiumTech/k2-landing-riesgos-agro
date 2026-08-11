@@ -1,40 +1,96 @@
 import { cn } from "@/lib/utils";
+import { ZONA_LABEL, ZONA_REGIONES, getZonaByUbicacion } from "@/data/prospectosMineria";
+import type { ZonaMinera } from "@/types/k2";
 
 // Mapa abstracto del Perú con marcadores por región (SVG propio, sin librerías externas).
-const regiones: Record<string, { x: number; y: number }> = {
-  Tumbes: { x: 30, y: 18 }, Piura: { x: 38, y: 30 }, Lambayeque: { x: 45, y: 40 },
-  "La Libertad": { x: 55, y: 52 }, Cajamarca: { x: 60, y: 42 }, Ancash: { x: 65, y: 60 },
-  Lima: { x: 78, y: 78 }, Callao: { x: 76, y: 80 }, Ica: { x: 90, y: 100 },
-  Arequipa: { x: 130, y: 130 }, Moquegua: { x: 145, y: 140 }, Tacna: { x: 152, y: 150 },
-  Cusco: { x: 135, y: 100 }, Puno: { x: 160, y: 120 }, Junín: { x: 105, y: 85 },
-  Nacional: { x: 100, y: 90 },
+// Posiciones aproximadas (no catastrales) ordenadas de norte a sur.
+const REGION_POS: Record<string, { x: number; y: number }> = {
+  Tumbes: { x: 40, y: 10 },
+  Piura: { x: 33, y: 34 },
+  Lambayeque: { x: 44, y: 55 },
+  Amazonas: { x: 92, y: 48 },
+  Cajamarca: { x: 55, y: 75 },
+  "La Libertad": { x: 48, y: 96 },
+
+  Áncash: { x: 55, y: 116 },
+  Huánuco: { x: 76, y: 120 },
+  "San Martín": { x: 112, y: 98 },
+  Loreto: { x: 152, y: 66 },
+  Pasco: { x: 75, y: 140 },
+  Lima: { x: 54, y: 156 },
+  Callao: { x: 46, y: 159 },
+  Junín: { x: 80, y: 160 },
+  Ucayali: { x: 142, y: 150 },
+  Huancavelica: { x: 64, y: 186 },
+  Ica: { x: 53, y: 206 },
+
+  Ayacucho: { x: 75, y: 210 },
+  Apurímac: { x: 90, y: 220 },
+  Cusco: { x: 116, y: 214 },
+  "Madre de Dios": { x: 156, y: 198 },
+  Arequipa: { x: 69, y: 246 },
+  Puno: { x: 121, y: 246 },
+  Moquegua: { x: 75, y: 276 },
+  Tacna: { x: 80, y: 296 },
 };
 
-export function SimpleMap({ active = [], className }: { active?: string[]; className?: string }) {
+const ZONE_COLOR: Record<ZonaMinera, string> = {
+  norte: "hsl(var(--primary))",
+  centro: "hsl(var(--gold))",
+  sur: "hsl(var(--p2))",
+};
+
+const PERU_SILHOUETTE =
+  "M62,8 L90,4 L108,18 L102,44 L128,54 L154,78 L166,118 L150,148 L166,180 L150,210 L138,242 L118,256 L108,282 L92,302 L78,312 L68,290 L54,258 L48,228 L38,188 L34,148 L44,108 L34,68 L44,32 Z";
+
+export function SimpleMap({ active = [], zona, className }: { active?: string[]; zona?: ZonaMinera; className?: string }) {
   return (
-    <div className={cn("relative rounded-md border bg-muted/30 p-3", className)}>
-      <svg viewBox="0 0 200 200" className="h-full w-full">
-        {/* Silueta abstracta */}
-        <path
-          d="M40,20 L70,15 L90,30 L100,55 L120,70 L150,85 L170,120 L160,160 L130,180 L95,175 L70,155 L55,120 L45,90 L35,55 Z"
-          fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth="0.8"
-        />
-        {Object.entries(regiones).map(([nombre, p]) => {
-          const isActive = active.some((a) => a.toLowerCase() === nombre.toLowerCase());
-          return (
-            <g key={nombre}>
-              <circle cx={p.x} cy={p.y} r={isActive ? 3.5 : 1.8}
-                fill={isActive ? "hsl(var(--destructive))" : "hsl(var(--muted-foreground))"}
-                opacity={isActive ? 0.9 : 0.5} />
-              {isActive && (
-                <text x={p.x + 5} y={p.y + 2} fontSize="5" fill="hsl(var(--foreground))" fontWeight="600">
-                  {nombre}
-                </text>
+    <div className={cn("rounded-lg border border-border/60 bg-card p-4", className)}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+        <svg
+          viewBox="0 0 200 320"
+          role="img"
+          aria-label="Mapa de riesgo nacional por zona minera"
+          className="h-64 w-full max-w-[190px] shrink-0 self-center sm:self-start"
+        >
+          <path d={PERU_SILHOUETTE} fill="hsl(var(--muted))" stroke="hsl(var(--border))" strokeWidth="1.2" />
+          {Object.entries(REGION_POS).map(([nombre, p]) => {
+            const z = getZonaByUbicacion(nombre);
+            const isActive = active.some((a) => a === nombre);
+            const isUserZone = zona === z;
+            const color = ZONE_COLOR[z];
+            return (
+              <g key={nombre}>
+                {isUserZone && (
+                  <circle cx={p.x} cy={p.y} r={isActive ? 7 : 5} fill="none" stroke={color} strokeWidth="1" opacity={0.5} />
+                )}
+                <circle cx={p.x} cy={p.y} r={isActive ? 4.2 : 2.4} fill={color} opacity={isActive ? 0.95 : 0.4}>
+                  <title>{nombre} · {ZONA_LABEL[z]}</title>
+                </circle>
+              </g>
+            );
+          })}
+        </svg>
+
+        <div className="grid flex-1 gap-2 sm:grid-cols-3">
+          {(Object.keys(ZONA_LABEL) as ZonaMinera[]).map((z) => (
+            <div
+              key={z}
+              className={cn(
+                "rounded-md border p-2.5 text-xs",
+                z === zona ? "border-primary/50 bg-primary/5" : "border-border/60 bg-background/40",
               )}
-            </g>
-          );
-        })}
-      </svg>
+            >
+              <div className="flex items-center gap-1.5 font-semibold">
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: ZONE_COLOR[z] }} />
+                {ZONA_LABEL[z]}
+                {z === zona && <span className="text-primary">· su zona</span>}
+              </div>
+              <div className="mt-1 text-muted-foreground">{ZONA_REGIONES[z].join(", ")}</div>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

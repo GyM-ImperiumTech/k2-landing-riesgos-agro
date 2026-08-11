@@ -4,7 +4,7 @@ import type { NoticiaReporte } from "@/types/k2";
 
 export function NoticiaCard({ noticia }: { noticia: NoticiaReporte }) {
   return (
-    <div className="rounded-md border bg-card p-3 space-y-1.5">
+    <div className="k2-tech-card p-3 space-y-1.5">
       <div className="flex items-start justify-between gap-2">
         <div className="text-sm font-semibold leading-snug">{noticia.titulo}</div>
         <PriorityBadge p={noticia.prioridad} className="shrink-0" />

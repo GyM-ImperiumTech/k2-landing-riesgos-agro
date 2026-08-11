@@ -53,8 +53,8 @@ export default function SuscribirseMineria() {
 
   if (zonaAsignada) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-muted/30">
-        <Card className="max-w-md w-full">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-background">
+        <Card className="k2-tech-card max-w-md w-full">
           <CardContent className="p-8 text-center space-y-4">
             <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
             <h1 className="text-2xl font-semibold">¡Registro recibido!</h1>
@@ -70,26 +70,29 @@ export default function SuscribirseMineria() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="bg-sidebar text-sidebar-foreground py-6 px-6">
-        <div className="max-w-3xl mx-auto flex items-center gap-3">
-          <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto" />
+    <div className="min-h-screen bg-background">
+      <header className="bg-sidebar text-sidebar-foreground">
+        <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7">
+          <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
           <div>
-            <div className="font-semibold text-white">K2 · Reporte de Riesgo Minero</div>
-            <div className="text-xs text-sidebar-foreground/70">Inteligencia operativa para el sector minero</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+              Inteligencia de riesgo · Sector minero
+            </div>
+            <div className="mt-0.5 text-lg font-semibold text-white">K2 · Reporte de Riesgo Minero</div>
           </div>
         </div>
+        <div className="h-px bg-gradient-to-r from-primary/70 via-primary/10 to-transparent" />
       </header>
 
       <main className="max-w-2xl mx-auto p-6 md:p-10">
         <div className="mb-6">
-          <h1 className="text-2xl md:text-3xl font-semibold">Boletín de riesgo minero por zona</h1>
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">Boletín de riesgo minero por zona</h1>
           <p className="text-sm text-muted-foreground mt-2">
             Contanos dónde está tu operación y vas a recibir el reporte de riesgo de tu zona (norte, centro o sur).
           </p>
         </div>
 
-        <Card>
+        <Card className="k2-tech-card">
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-5">
               <div className="grid md:grid-cols-2 gap-4">

@@ -28,8 +28,8 @@ export default function NoticiasZona() {
 
   if (!zonaValida) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-muted/30">
-        <Card className="max-w-md w-full">
+      <div className="min-h-screen flex items-center justify-center p-6 bg-background">
+        <Card className="k2-tech-card max-w-md w-full">
           <CardContent className="p-8 text-center space-y-2">
             <h1 className="text-xl font-semibold">Zona no encontrada</h1>
             <p className="text-sm text-muted-foreground">El enlace no corresponde a ninguna zona minera válida (norte, centro o sur).</p>
@@ -40,19 +40,22 @@ export default function NoticiasZona() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="bg-sidebar text-sidebar-foreground py-6 px-6">
-        <div className="max-w-3xl mx-auto flex items-center gap-3">
-          <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto" />
+    <div className="min-h-screen bg-background">
+      <header className="bg-sidebar text-sidebar-foreground">
+        <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7">
+          <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
           <div>
-            <div className="font-semibold text-white">K2 · Reporte de Riesgo</div>
-            <div className="text-xs text-sidebar-foreground/70">{ZONA_LABEL[zonaValida]}</div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+              Inteligencia de riesgo · Sector minero
+            </div>
+            <div className="mt-0.5 text-lg font-semibold text-white">K2 · Reporte de Riesgo · {ZONA_LABEL[zonaValida]}</div>
           </div>
         </div>
+        <div className="h-px bg-gradient-to-r from-primary/70 via-primary/10 to-transparent" />
       </header>
 
       <main className="max-w-3xl mx-auto p-6 md:p-10 space-y-6">
-        <Card className="bg-muted/30 border-dashed">
+        <Card className="border-dashed border-border/70 bg-card/60">
           <CardContent className="p-3 text-xs text-muted-foreground">
             Reporte de referencia de la {ZONA_LABEL[zonaValida]} — regiones: {ZONA_REGIONES[zonaValida].join(", ")}. Contenido de ejemplo para revisión del analista antes del envío.
           </CardContent>
@@ -60,7 +63,7 @@ export default function NoticiasZona() {
 
         <NoticiasZonaList zona={zonaValida} regionesNacionales={regionesNacionales} />
 
-        <div className="pt-2 text-center text-xs text-muted-foreground border-t">
+        <div className="pt-2 text-center text-xs text-muted-foreground border-t border-border/60">
           <p className="pt-4">Reporte elaborado por el equipo de inteligencia de K2 Seguridad y Resguardo.</p>
         </div>
       </main>

@@ -11,7 +11,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { PriorityBadge } from "@/components/k2/PriorityBadge";
 import { StatusBadge } from "@/components/k2/StatusBadge";
 import type { Priority, DeliverableType } from "@/types/k2";
-import { RefreshCw, ExternalLink, FileText, Eye, ClipboardCheck, Info } from "lucide-react";
+import { RefreshCw, ExternalLink, FileText, Eye, Info } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { priorityLabel, tipoEntregaLabel, estadoReporteLabel } from "@/lib/labels";
 import { MIN_SUSCRIPTORES_ENTREGABLES, SECTORES_K2 } from "@/lib/constants";
@@ -392,7 +392,6 @@ function EntregablesTab() {
                 <TableCell className="text-right space-x-1">
                   <Button asChild size="sm" variant="outline"><Link to={`/reportes/${d.id}/analisis`}><Eye className="h-3.5 w-3.5" /> Ver</Link></Button>
                   <Button asChild size="sm" variant="outline"><Link to={`/reportes/${d.id}`}><FileText className="h-3.5 w-3.5" /> Editar</Link></Button>
-                  <Button asChild size="sm" disabled={!habilitado}><Link to={`/aprobaciones/${d.id}`}><ClipboardCheck className="h-3.5 w-3.5" /> Aprobación</Link></Button>
                 </TableCell>
               </TableRow>
             ))}

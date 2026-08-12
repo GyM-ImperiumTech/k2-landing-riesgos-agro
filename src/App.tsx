@@ -16,13 +16,9 @@ import Noticias from "@/pages/Noticias";
 import ReporteEditor from "@/pages/ReporteEditor";
 import ReporteDetalle from "@/pages/ReporteDetalle";
 import Fuentes from "@/pages/Fuentes";
-import Distribucion from "@/pages/Distribucion";
 import Plantillas from "@/pages/Plantillas";
 
-
 import Configuracion from "@/pages/Configuracion";
-import Audiencias from "@/pages/Audiencias";
-import Aprobaciones from "@/pages/Aprobaciones";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -46,19 +42,13 @@ const App = () => (
             <Route path="/noticias" element={<Noticias />} />
             <Route path="/eventos" element={<Navigate to="/noticias" replace />} />
             <Route path="/actividad" element={<Navigate to="/noticias" replace />} />
-            <Route path="/aprobaciones" element={<Aprobaciones />} />
-            <Route path="/aprobaciones/:id" element={<Aprobaciones />} />
-            <Route path="/audiencias" element={<Audiencias />} />
-            <Route path="/destinatarios" element={<Navigate to="/audiencias" replace />} />
             <Route path="/reportes" element={<Navigate to="/noticias?tab=entregables" replace />} />
             <Route path="/reportes/:id" element={<ReporteEditor />} />
             <Route path="/reportes/:id/analisis" element={<ReporteDetalle />} />
             <Route path="/reportes/:id/analisis/:eventoId" element={<ReporteDetalle />} />
             <Route path="/fuentes" element={<Fuentes />} />
             <Route path="/plantillas" element={<Plantillas />} />
-            <Route path="/distribucion" element={<Distribucion />} />
 
-            <Route path="/envios" element={<Navigate to="/distribucion" replace />} />
             <Route path="/rendimiento" element={<Navigate to="/inicio" replace />} />
             <Route path="/feedback" element={<Navigate to="/inicio" replace />} />
             <Route path="/configuracion" element={<Configuracion />} />

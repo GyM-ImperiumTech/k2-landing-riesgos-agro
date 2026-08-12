@@ -8,8 +8,6 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import k2LogoAsset from "@/assets/k2-logo.png.asset.json";
 
-const gerenciaAllowed = ["/inicio", "/aprobaciones", "/distribucion"];
-
 // Acceso de desarrollo local: si no hay sesión y la app corre con `npm run
 // dev` (import.meta.env.DEV es false en cualquier build de producción),
 // se entra directo como admin sin pasar por /login. No aplica nunca a un
@@ -36,11 +34,6 @@ export default function AppLayout() {
   if (!user) {
     if (import.meta.env.DEV) return null;
     return <Navigate to="/login" replace />;
-  }
-
-  if (user.rol === "gerencia") {
-    const ok = gerenciaAllowed.some((p) => pathname === p || pathname.startsWith(p + "/"));
-    if (!ok) return <Navigate to="/aprobaciones" replace />;
   }
 
   return (

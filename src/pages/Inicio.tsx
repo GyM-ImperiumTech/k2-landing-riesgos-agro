@@ -278,7 +278,6 @@ export default function Inicio() {
                   <div className="font-medium truncate">{d.nombre}</div>
                   <div className="text-xs text-muted-foreground">Programado: {d.programadoPara ? new Date(d.programadoPara).toLocaleString("es-PE") : "—"}</div>
                 </div>
-                <Button asChild size="sm" variant="outline"><Link to="/distribucion">Detalle</Link></Button>
               </div>
             ))}
             {proximosEnvios.length === 0 && <p className="text-xs text-muted-foreground">Sin envíos programados.</p>}

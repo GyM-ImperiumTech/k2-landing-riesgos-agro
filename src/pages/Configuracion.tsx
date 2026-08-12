@@ -75,7 +75,7 @@ export default function Configuracion() {
         <TabsList>
           <TabsTrigger value="operacion">Operación</TabsTrigger>
           <TabsTrigger value="marca">Marca y plantillas</TabsTrigger>
-          <TabsTrigger value="audiencias">Audiencias</TabsTrigger>
+          <TabsTrigger value="audiencias">Suscriptores</TabsTrigger>
           {isAdmin && <TabsTrigger value="avanzado">Avanzado</TabsTrigger>}
         </TabsList>
 
@@ -230,7 +230,7 @@ export default function Configuracion() {
           <Card>
             <CardHeader className="pb-2"><CardTitle className="text-base">Configuración de bajas</CardTitle></CardHeader>
             <CardContent className="text-sm text-muted-foreground space-y-2">
-              <p>Las bajas se procesan automáticamente desde el enlace del correo (fase 2). En el MVP se gestionan manualmente desde Audiencias.</p>
+              <p>Las bajas se procesan automáticamente desde el enlace del correo (fase 2). En el MVP se gestionan manualmente desde la tabla de suscriptores.</p>
               <p>Texto de baja sugerido: <i>"Si ya no desea recibir inteligencia K2, puede solicitar la baja en cualquier momento."</i></p>
             </CardContent>
           </Card>

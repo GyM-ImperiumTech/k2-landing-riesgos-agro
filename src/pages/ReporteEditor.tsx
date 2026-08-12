@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ArrowLeft, ArrowDown, ArrowUp, Smartphone, Monitor, Mail, FileText, Save, Send } from "lucide-react";
+import { ArrowLeft, ArrowDown, ArrowUp, Smartphone, Monitor, Mail, FileText, Save } from "lucide-react";
 import { PriorityBadge } from "@/components/k2/PriorityBadge";
 import { SimpleMap } from "@/components/k2/SimpleMap";
 import { evaluarImpacto, impactoParaPerfil, recomendacionParaPerfil } from "@/lib/segmentation";
@@ -57,7 +57,6 @@ export default function ReporteEditor() {
           </Select>
           <Button variant="outline" size="sm" onClick={save}><Save className="h-4 w-4" /> Guardar</Button>
           <Button asChild variant="outline" size="sm"><Link to={`/reportes/${d.id}/analisis`}>Ver análisis</Link></Button>
-          <Button asChild size="sm"><Link to={`/aprobaciones/${d.id}`}><Send className="h-4 w-4" /> A aprobación</Link></Button>
         </div>
       </header>
 

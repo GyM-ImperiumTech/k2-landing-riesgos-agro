@@ -52,7 +52,7 @@ export default function Login() {
       nombre: profile?.nombre ?? userEmail.split("@")[0],
       rol,
     });
-    nav(rol === "gerencia" ? "/aprobaciones" : "/inicio");
+    nav("/inicio");
   }
 
   async function handleSubmit(e: React.FormEvent) {

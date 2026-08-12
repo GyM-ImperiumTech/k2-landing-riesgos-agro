@@ -16,6 +16,9 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [modoRecuperar, setModoRecuperar] = useState(false);
+  const [recuperarLoading, setRecuperarLoading] = useState(false);
+  const [recuperarEnviado, setRecuperarEnviado] = useState(false);
 
   useEffect(() => {
     // If already signed in, hydrate role and redirect
@@ -61,6 +64,20 @@ export default function Login() {
     await hydrateAndRedirect(data.user.id, data.user.email ?? email);
   }
 
+  async function handleRecuperar(e: React.FormEvent) {
+    e.preventDefault();
+    setRecuperarLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/restablecer-password`,
+    });
+    setRecuperarLoading(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setRecuperarEnviado(true);
+  }
+
   return (
     <div className="grid min-h-screen md:grid-cols-2">
       <div className="hidden bg-sidebar p-10 md:flex md:flex-col md:justify-between text-sidebar-foreground">
@@ -84,29 +101,65 @@ export default function Login() {
       <div className="flex items-center justify-center p-6 md:p-12">
         <div className="w-full max-w-md space-y-6">
           <div>
-            <h1 className="text-2xl font-semibold">Ingresar a K2</h1>
+            <h1 className="text-2xl font-semibold">{modoRecuperar ? "Recuperar acceso" : "Ingresar a K2"}</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Ingresá con tu correo institucional.
+              {modoRecuperar
+                ? "Te enviamos un enlace a tu correo para elegir una contraseña nueva."
+                : "Ingresá con tu correo institucional."}
             </p>
           </div>
 
-          <Card>
-            <CardContent className="p-5">
-              <form onSubmit={handleSubmit} className="space-y-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="email">Correo</Label>
-                  <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@empresa.com" autoComplete="email" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="password">Contraseña</Label>
-                  <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
-                </div>
-                <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Entrar"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+          {modoRecuperar ? (
+            <Card>
+              <CardContent className="p-5">
+                {recuperarEnviado ? (
+                  <p className="text-sm text-muted-foreground">
+                    Si <strong>{email}</strong> tiene una cuenta registrada, vas a recibir un correo con el enlace para restablecer tu contraseña en los próximos minutos.
+                  </p>
+                ) : (
+                  <form onSubmit={handleRecuperar} className="space-y-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="email-recuperar">Correo</Label>
+                      <Input id="email-recuperar" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@empresa.com" autoComplete="email" />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={recuperarLoading}>
+                      {recuperarLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enviar enlace de recuperación"}
+                    </Button>
+                  </form>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setModoRecuperar(false); setRecuperarEnviado(false); }}
+                  className="mt-4 text-xs text-primary underline"
+                >
+                  Volver a iniciar sesión
+                </button>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card>
+              <CardContent className="p-5">
+                <form onSubmit={handleSubmit} className="space-y-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email">Correo</Label>
+                    <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@empresa.com" autoComplete="email" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="password">Contraseña</Label>
+                      <button type="button" onClick={() => setModoRecuperar(true)} className="text-xs text-primary underline">
+                        ¿Olvidaste tu contraseña?
+                      </button>
+                    </div>
+                    <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+                  </div>
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Entrar"}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          )}
 
           <div className="text-xs text-muted-foreground">
             ¿Sos suscriptor externo?{" "}

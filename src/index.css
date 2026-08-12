@@ -136,9 +136,10 @@
   --secondary-foreground: 0 0% 96%;
   --muted: 204 30% 13%;
   --muted-foreground: 204 12% 70%;
-  --accent: 181 73% 58%;                /* #45E0E2 turquesa */
+  --accent: 178 100% 48%;                /* #00F4ED cian brillante — de la plantilla oficial de reportes */
   --accent-foreground: 0 0% 6%;
   --k2-green: 181 73% 58%;
+  --k2-corner-motif: 174 100% 15%;      /* #004A46 — teal apagado del motivo decorativo de esquina */
   --destructive: 0 78% 55%;
   --destructive-foreground: 0 0% 98%;
   --border: 204 25% 18%;

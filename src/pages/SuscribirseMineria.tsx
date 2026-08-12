@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getZonaByUbicacion, ZONA_LABEL } from "@/data/prospectosMineria";
+import { CornerBrackets } from "@/components/k2/CornerBrackets";
 import k2LogoAsset from "@/assets/k2-logo.png.asset.json";
 
 export default function SuscribirseMineria() {
@@ -70,8 +71,11 @@ export default function SuscribirseMineria() {
   }
 
   return (
-    <div className="k2-landing min-h-screen bg-background">
-      <header className="bg-background-elev text-foreground">
+    <div className="k2-landing relative min-h-screen bg-background">
+      <CornerBrackets corner="top-right" />
+      <CornerBrackets corner="bottom-left" />
+
+      <header className="relative bg-background-elev text-foreground">
         <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7">
           <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
           <div>

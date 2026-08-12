@@ -19,6 +19,10 @@ export default function Login() {
   const [modoRecuperar, setModoRecuperar] = useState(false);
   const [recuperarLoading, setRecuperarLoading] = useState(false);
   const [recuperarEnviado, setRecuperarEnviado] = useState(false);
+  const [modoCrear, setModoCrear] = useState(false);
+  const [passwordNueva, setPasswordNueva] = useState("");
+  const [crearLoading, setCrearLoading] = useState(false);
+  const [crearListo, setCrearListo] = useState(false);
 
   useEffect(() => {
     // If already signed in, hydrate role and redirect
@@ -78,6 +82,26 @@ export default function Login() {
     setRecuperarEnviado(true);
   }
 
+  async function handleCrearCuenta(e: React.FormEvent) {
+    e.preventDefault();
+    if (passwordNueva.length < 8) {
+      toast.error("La contraseña debe tener al menos 8 caracteres");
+      return;
+    }
+    setCrearLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password: passwordNueva,
+      options: { emailRedirectTo: `${window.location.origin}/login` },
+    });
+    setCrearLoading(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setCrearListo(true);
+  }
+
   return (
     <div className="grid min-h-screen md:grid-cols-2">
       <div className="hidden bg-sidebar p-10 md:flex md:flex-col md:justify-between text-sidebar-foreground">
@@ -101,15 +125,50 @@ export default function Login() {
       <div className="flex items-center justify-center p-6 md:p-12">
         <div className="w-full max-w-md space-y-6">
           <div>
-            <h1 className="text-2xl font-semibold">{modoRecuperar ? "Recuperar acceso" : "Ingresar a K2"}</h1>
+            <h1 className="text-2xl font-semibold">
+              {modoCrear ? "Crear cuenta K2" : modoRecuperar ? "Recuperar acceso" : "Ingresar a K2"}
+            </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              {modoRecuperar
+              {modoCrear
+                ? "Elegí tu propia contraseña. Nadie más la ve ni la define por vos."
+                : modoRecuperar
                 ? "Te enviamos un enlace a tu correo para elegir una contraseña nueva."
                 : "Ingresá con tu correo institucional."}
             </p>
           </div>
 
-          {modoRecuperar ? (
+          {modoCrear ? (
+            <Card>
+              <CardContent className="p-5">
+                {crearListo ? (
+                  <p className="text-sm text-muted-foreground">
+                    Cuenta creada para <strong>{email}</strong>. Si tu proyecto requiere confirmación, revisá tu correo antes de iniciar sesión.
+                  </p>
+                ) : (
+                  <form onSubmit={handleCrearCuenta} className="space-y-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="email-crear">Correo</Label>
+                      <Input id="email-crear" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tu@empresa.com" autoComplete="email" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="password-crear">Contraseña nueva</Label>
+                      <Input id="password-crear" type="password" required minLength={8} value={passwordNueva} onChange={(e) => setPasswordNueva(e.target.value)} autoComplete="new-password" />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={crearLoading}>
+                      {crearLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Crear cuenta"}
+                    </Button>
+                  </form>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { setModoCrear(false); setCrearListo(false); }}
+                  className="mt-4 text-xs text-primary underline"
+                >
+                  Volver a iniciar sesión
+                </button>
+              </CardContent>
+            </Card>
+          ) : modoRecuperar ? (
             <Card>
               <CardContent className="p-5">
                 {recuperarEnviado ? (
@@ -157,6 +216,9 @@ export default function Login() {
                     {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Entrar"}
                   </Button>
                 </form>
+                <button type="button" onClick={() => setModoCrear(true)} className="mt-4 text-xs text-primary underline">
+                  ¿No tenés cuenta? Creá una
+                </button>
               </CardContent>
             </Card>
           )}

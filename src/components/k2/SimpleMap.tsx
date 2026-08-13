@@ -3,37 +3,47 @@ import { ZONA_LABEL, ZONA_REGIONES, getZonaByUbicacion } from "@/data/prospectos
 import { priorityLabel } from "@/lib/labels";
 import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import type { Priority, ZonaMinera } from "@/types/k2";
+import peruMapRaw from "@/assets/peru-map.svg?raw";
 
-// Mapa abstracto del Perú con marcadores por región (SVG propio, sin librerías externas).
-// Posiciones aproximadas (no catastrales) ordenadas de norte a sur.
+// Silueta real del Perú (mapa vectorial por departamento, mismo archivo de
+// referencia que la plantilla oficial de reportes). Se inyecta solo el
+// contenido interno del SVG — conserva su propio <style> con el fill
+// #A9BBC4 — dentro de nuestro propio <svg viewBox="0 0 1200 1200">, para que
+// los pines/líneas/etiquetas que dibujamos encima queden en el mismo
+// sistema de coordenadas real del mapa.
+const PERU_MAP_INNER = peruMapRaw.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+
+// Centro real de cada departamento (getBBox() sobre el SVG oficial, en el
+// espacio de coordenadas 0–1200 del propio mapa) — ya no son posiciones
+// aproximadas a mano.
 const REGION_POS: Record<string, { x: number; y: number }> = {
-  Tumbes: { x: 40, y: 10 },
-  Piura: { x: 33, y: 34 },
-  Lambayeque: { x: 44, y: 55 },
-  Amazonas: { x: 92, y: 48 },
-  Cajamarca: { x: 55, y: 75 },
-  "La Libertad": { x: 48, y: 96 },
+  Tumbes: { x: 235.2, y: 324.4 },
+  Piura: { x: 253, y: 403.3 },
+  Lambayeque: { x: 278, y: 466.4 },
+  Amazonas: { x: 387.7, y: 389.9 },
+  Cajamarca: { x: 350.5, y: 455.1 },
+  "La Libertad": { x: 371.5, y: 553.2 },
 
-  Áncash: { x: 55, y: 116 },
-  Huánuco: { x: 76, y: 120 },
-  "San Martín": { x: 112, y: 98 },
-  Loreto: { x: 152, y: 66 },
-  Pasco: { x: 75, y: 140 },
-  Lima: { x: 54, y: 156 },
-  Callao: { x: 46, y: 159 },
-  Junín: { x: 80, y: 160 },
-  Ucayali: { x: 142, y: 150 },
-  Huancavelica: { x: 64, y: 186 },
-  Ica: { x: 53, y: 206 },
+  Áncash: { x: 405.3, y: 634.9 },
+  Huánuco: { x: 508.2, y: 635.1 },
+  "San Martín": { x: 465.7, y: 504.1 },
+  Loreto: { x: 624.1, y: 353 },
+  Pasco: { x: 532.6, y: 689.2 },
+  Lima: { x: 464, y: 767.8 },
+  Callao: { x: 442, y: 790 },
+  Junín: { x: 560.4, y: 761.5 },
+  Ucayali: { x: 658.4, y: 633.8 },
+  Huancavelica: { x: 556, y: 837.2 },
+  Ica: { x: 527.3, y: 903.8 },
 
-  Ayacucho: { x: 75, y: 210 },
-  Apurímac: { x: 90, y: 220 },
-  Cusco: { x: 116, y: 214 },
-  "Madre de Dios": { x: 156, y: 198 },
-  Arequipa: { x: 69, y: 246 },
-  Puno: { x: 121, y: 246 },
-  Moquegua: { x: 75, y: 276 },
-  Tacna: { x: 80, y: 296 },
+  Ayacucho: { x: 615.2, y: 884 },
+  Apurímac: { x: 672.6, y: 890.3 },
+  Cusco: { x: 718.8, y: 851 },
+  "Madre de Dios": { x: 809.9, y: 762.6 },
+  Arequipa: { x: 673.7, y: 1002.2 },
+  Puno: { x: 839.2, y: 957.9 },
+  Moquegua: { x: 793.1, y: 1051.6 },
+  Tacna: { x: 815.9, y: 1091.2 },
 };
 
 // Colores de leyenda fijos por zona: no dependen de --primary (que cambia de
@@ -45,13 +55,7 @@ const ZONE_COLOR: Record<ZonaMinera, string> = {
   sur: "hsl(262 70% 62%)", // violeta — distinguible de dorado/naranja/rojo de severidad
 };
 
-// Mismo tono de silueta que la plantilla oficial de reportes (gris-azulado
-// claro sobre fondo oscuro), muestreado del PDF.
-const SILUETA_FILL = "#A9BBC4";
 const SIN_PARTICIPACION = "#293D4A";
-
-const PERU_SILHOUETTE =
-  "M62,8 L90,4 L108,18 L102,44 L128,54 L154,78 L166,118 L150,148 L166,180 L150,210 L138,242 L118,256 L108,282 L92,302 L78,312 L68,290 L54,258 L48,228 L38,188 L34,148 L44,108 L34,68 L44,32 Z";
 
 export type ResaltadoMapa = { region: string; prioridad: Priority };
 
@@ -72,12 +76,12 @@ export function SimpleMap({
     <div className={cn("rounded-lg border border-border/60 bg-card p-4", className)}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <svg
-          viewBox="0 0 200 320"
+          viewBox="0 0 1200 1200"
           role="img"
-          aria-label="Mapa de riesgo nacional por zona minera"
-          className="h-72 w-full max-w-[220px] shrink-0 self-center sm:self-start overflow-visible"
+          aria-label="Mapa de riesgo nacional del Perú"
+          className="h-72 w-full max-w-[260px] shrink-0 self-center sm:self-start overflow-visible"
         >
-          <path d={PERU_SILHOUETTE} fill={SILUETA_FILL} stroke="hsl(var(--border))" strokeWidth="1" opacity={0.92} />
+          <g dangerouslySetInnerHTML={{ __html: PERU_MAP_INNER }} />
           {Object.entries(REGION_POS).map(([nombre, p]) => {
             const z = getZonaByUbicacion(nombre);
             const prioridad = porRegion.get(nombre);
@@ -86,20 +90,20 @@ export function SimpleMap({
 
             if (resaltados && prioridad) {
               const tone = REPORT_SEVERITY[prioridad];
-              const lado = p.x < 100 ? -1 : 1;
-              const lx = p.x + lado * 22;
+              const lado = p.x < 600 ? -1 : 1;
+              const lx = p.x + lado * 130;
               return (
                 <g key={nombre}>
-                  <line x1={p.x} y1={p.y} x2={lx} y2={p.y} stroke={tone.border} strokeWidth="0.8" strokeDasharray="1.5 1.5" opacity={0.85} />
-                  <circle cx={p.x} cy={p.y} r={5} fill={tone.border} stroke={SIN_PARTICIPACION} strokeWidth="0.6">
+                  <line x1={p.x} y1={p.y} x2={lx} y2={p.y} stroke={tone.border} strokeWidth="4" strokeDasharray="9 9" opacity={0.85} />
+                  <circle cx={p.x} cy={p.y} r={28} fill={tone.border} stroke={SIN_PARTICIPACION} strokeWidth="3">
                     <title>{nombre} · {priorityLabel[prioridad]}</title>
                   </circle>
                   <text
-                    x={lx + lado * 1.5}
+                    x={lx + lado * 10}
                     y={p.y}
                     textAnchor={lado === -1 ? "end" : "start"}
                     dominantBaseline="middle"
-                    fontSize="6.2"
+                    fontSize="38"
                     fontWeight={700}
                     fill={tone.border}
                   >
@@ -113,9 +117,9 @@ export function SimpleMap({
             return (
               <g key={nombre}>
                 {isUserZone && !resaltados && (
-                  <circle cx={p.x} cy={p.y} r={isActive ? 7 : 5} fill="none" stroke={color} strokeWidth="1" opacity={0.5} />
+                  <circle cx={p.x} cy={p.y} r={isActive ? 42 : 32} fill="none" stroke={color} strokeWidth="5" opacity={0.5} />
                 )}
-                <circle cx={p.x} cy={p.y} r={isActive ? 4.2 : 2.4} fill={color} opacity={isActive ? 0.95 : 0.45}>
+                <circle cx={p.x} cy={p.y} r={isActive ? 26 : 15} fill={color} opacity={isActive ? 0.95 : 0.45}>
                   <title>{nombre} · {ZONA_LABEL[z]}</title>
                 </circle>
               </g>

@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { MutableRefObject } from "react";
 import { cn } from "@/lib/utils";
 import { ZONA_LABEL, ZONA_REGIONES, getZonaByUbicacion } from "@/data/prospectosMineria";
 import { REPORT_SEVERITY } from "@/lib/reportSeverity";
@@ -86,24 +87,13 @@ const ZONE_COLOR: Record<ZonaMinera, string> = {
 
 const SIN_PARTICIPACION = "#293D4A";
 
-// Geometría del modo "infografía nacional": el lienzo se extiende por los 4
-// costados del mapa (0–1200) para alojar las cajas de callout distribuidas
-// armónicamente alrededor — no solo a izquierda/derecha — igual que la
-// plantilla oficial de reportes.
-const MAP_BOTTOM = 1200;
-const BOX_W = 320;
-const BOX_H = 175;
-// Margen justo lo necesario para alojar la caja + un respiro corto hacia el
-// mapa — antes sobraba demasiado espacio muerto entre las cajas y la silueta.
-const SIDE_MARGIN = BOX_W + 40;
-const TOP_MARGIN = BOX_H + 40;
-const BOTTOM_MARGIN = BOX_H + 40;
-const VB_X = -SIDE_MARGIN;
-const VB_Y = -TOP_MARGIN;
-const VB_W = 1200 + SIDE_MARGIN * 2;
-const VB_H = TOP_MARGIN + MAP_BOTTOM + BOTTOM_MARGIN;
-const ROW_GAP = 32;
-const TRUNK_OFFSET = 50;
+// Recorte real de la silueta (getBBox() sobre el grupo de paths, con un
+// margen de aire) en vez del cuadrado completo 0–1200: el Perú es angosto y
+// alargado, así que un viewBox cuadrado dejaba enormes esquinas negras
+// vacías (arriba-derecha y abajo-izquierda) cuando la columna del mapa se
+// mostraba ancha — eso, no los márgenes de las cajas, era el verdadero
+// origen del "espacio vacío" en el modo infografía.
+const MAPA_VB = { x: 150, y: 80, w: 800, h: 1090 };
 
 export type ResaltadoMapa = { region: string; prioridad: Priority; titulo?: string; zona: ZonaMinera };
 
@@ -173,91 +163,108 @@ export function SimpleMap({
   );
 }
 
-// Modo "infografía": pines blancos sobre el mapa + cajas de callout con
-// borde punteado por severidad + línea guía en ángulo recto + leyenda de 5
-// niveles, todo dentro del mismo lienzo — como la plantilla oficial.
+// Modo "infografía": las cajas de callout y la leyenda ahora son HTML real
+// (texto en px fijos, no unidades de un viewBox SVG) para que su tamaño de
+// lectura no dependa de a qué ancho se termine renderizando el mapa — antes,
+// al vivir dentro del mismo <svg> que la silueta, el texto se achicaba junto
+// con todo lo demás en pantallas donde el contenedor no llegaba a ocupar el
+// viewBox completo. Las líneas guía en ángulo recto se recalculan con
+// getBoundingClientRect() sobre el pin real y la caja real, así que siguen
+// conectando con precisión sin importar el tamaño en pantalla.
 type ResaltadoConPos = ResaltadoMapa & { p: { x: number; y: number } };
 type Lado = "top" | "bottom" | "left" | "right";
-type Callout = ResaltadoConPos & { lado: Lado; boxX: number; boxY: number };
+type Callout = ResaltadoConPos & { lado: Lado };
+type BoxRefs = MutableRefObject<Record<string, HTMLDivElement | null>>;
 
-// Distribuye cada callout alrededor del mapa según su zona — norte arriba,
-// sur abajo, centro a los costados — en vez de amontonarlos solo a izquierda
-// y derecha, para que el conjunto se vea proporcional en las 4 direcciones.
-function distribuirCallouts(resaltados: ResaltadoMapa[]): Callout[] {
-  const top: ResaltadoConPos[] = [];
-  const bottom: ResaltadoConPos[] = [];
-  const left: ResaltadoConPos[] = [];
-  const right: ResaltadoConPos[] = [];
+// Agrupa cada callout por lado según su zona de origen — norte arriba, sur
+// abajo, centro a los costados — para que el conjunto quede repartido en las
+// 4 direcciones del mapa en vez de amontonado en 2 costados.
+function agruparCallouts(resaltados: ResaltadoMapa[]): Record<Lado, Callout[]> {
+  const grupos: Record<Lado, Callout[]> = { top: [], bottom: [], left: [], right: [] };
   let siguienteLadoCentro: "left" | "right" = "left";
 
   for (const r of resaltados) {
     const p = REGION_POS[r.region];
     if (!p) continue;
-    const item = { ...r, p };
-    if (r.zona === "norte") top.push(item);
-    else if (r.zona === "sur") bottom.push(item);
+    if (r.zona === "norte") grupos.top.push({ ...r, p, lado: "top" });
+    else if (r.zona === "sur") grupos.bottom.push({ ...r, p, lado: "bottom" });
     else {
-      (siguienteLadoCentro === "left" ? left : right).push(item);
-      siguienteLadoCentro = siguienteLadoCentro === "left" ? "right" : "left";
+      const lado = siguienteLadoCentro;
+      grupos[lado].push({ ...r, p, lado });
+      siguienteLadoCentro = lado === "left" ? "right" : "left";
     }
   }
-
-  const callouts: Callout[] = [];
-
-  // arriba / abajo: fila horizontal centrada sobre el ancho del mapa (0–1200)
-  const filaHorizontal = (items: ResaltadoConPos[], boxY: number, lado: Lado) => {
-    const totalW = items.length * BOX_W + (items.length - 1) * ROW_GAP;
-    const startX = 600 - totalW / 2;
-    items.forEach((item, i) => {
-      callouts.push({ ...item, lado, boxX: startX + i * (BOX_W + ROW_GAP), boxY });
-    });
-  };
-  filaHorizontal(top, VB_Y + 20, "top");
-  filaHorizontal(bottom, MAP_BOTTOM + BOTTOM_MARGIN - BOX_H - 20, "bottom");
-
-  // izquierda / derecha: columna vertical centrada en la altura del mapa
-  const columnaVertical = (items: ResaltadoConPos[], boxX: number, lado: Lado) => {
-    const totalH = items.length * BOX_H + (items.length - 1) * ROW_GAP;
-    const startY = MAP_BOTTOM / 2 - totalH / 2;
-    items.forEach((item, i) => {
-      callouts.push({ ...item, lado, boxX, boxY: startY + i * (BOX_H + ROW_GAP) });
-    });
-  };
-  columnaVertical(left, VB_X + 20, "left");
-  columnaVertical(right, 1200 + SIDE_MARGIN - BOX_W - 20, "right");
-
-  return callouts;
+  return grupos;
 }
 
-function calloutPath(c: Callout): string {
-  const { p, lado, boxX, boxY } = c;
-  if (lado === "top") {
-    const boxCx = boxX + BOX_W / 2;
-    const boxBottom = boxY + BOX_H;
-    const trunkY = boxBottom + (0 - boxBottom) / 2;
-    return `M ${p.x},${p.y} L ${p.x},${trunkY} L ${boxCx},${trunkY} L ${boxCx},${boxBottom}`;
+function puntoAncla(lado: Lado, boxRect: DOMRect, origen: DOMRect) {
+  const x = boxRect.left - origen.left;
+  const y = boxRect.top - origen.top;
+  switch (lado) {
+    case "top": return { x: x + boxRect.width / 2, y: y + boxRect.height };
+    case "bottom": return { x: x + boxRect.width / 2, y };
+    case "left": return { x: x + boxRect.width, y: y + boxRect.height / 2 };
+    case "right": return { x, y: y + boxRect.height / 2 };
   }
-  if (lado === "bottom") {
-    const boxCx = boxX + BOX_W / 2;
-    const trunkY = MAP_BOTTOM + (boxY - MAP_BOTTOM) / 2;
-    return `M ${p.x},${p.y} L ${p.x},${trunkY} L ${boxCx},${trunkY} L ${boxCx},${boxY}`;
+}
+
+function lineaGuia(lado: Lado, pin: { x: number; y: number }, ancla: { x: number; y: number }) {
+  if (lado === "top" || lado === "bottom") {
+    const trunkY = (pin.y + ancla.y) / 2;
+    return `M ${pin.x},${pin.y} L ${pin.x},${trunkY} L ${ancla.x},${trunkY} L ${ancla.x},${ancla.y}`;
   }
-  const boxCy = boxY + BOX_H / 2;
-  const trunkX = lado === "left" ? -TRUNK_OFFSET : 1200 + TRUNK_OFFSET;
-  const boxEdgeX = lado === "left" ? boxX + BOX_W : boxX;
-  return `M ${p.x},${p.y} L ${trunkX},${p.y} L ${trunkX},${boxCy} L ${boxEdgeX},${boxCy}`;
+  const trunkX = (pin.x + ancla.x) / 2;
+  return `M ${pin.x},${pin.y} L ${trunkX},${pin.y} L ${trunkX},${ancla.y} L ${ancla.x},${ancla.y}`;
+}
+
+function CalloutBox({ c, boxRefs }: { c: Callout; boxRefs: BoxRefs }) {
+  const tone = REPORT_SEVERITY[c.prioridad];
+  return (
+    <div
+      ref={(el) => { boxRefs.current[c.region] = el; }}
+      className="w-full max-w-[260px] rounded-lg border-[3px] border-dashed bg-[#0E1516] p-4"
+      style={{ borderColor: tone.border }}
+    >
+      <div className="mb-1.5 text-base font-extrabold leading-tight sm:text-lg" style={{ color: tone.border }}>
+        {c.region}
+      </div>
+      <div className="line-clamp-4 text-sm leading-snug text-[#F4F7F7] sm:text-[15px]">{c.titulo}</div>
+    </div>
+  );
+}
+
+function LeyendaRiesgo() {
+  const rows: { color: string; label: string }[] = [
+    { color: REPORT_SEVERITY.P4.border, label: "Bajo" },
+    { color: REPORT_SEVERITY.P3.border, label: "Medio" },
+    { color: REPORT_SEVERITY.P2.border, label: "Alto" },
+    { color: REPORT_SEVERITY.P1.border, label: "Crítico" },
+  ];
+  return (
+    <div className="w-full max-w-[260px] rounded-lg border border-border/40 p-4">
+      <div className="mb-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">Nivel de riesgo</div>
+      <div className="flex flex-col gap-2.5">
+        {rows.map((r) => (
+          <div key={r.label} className="flex items-center gap-2.5">
+            <span className="h-4 w-4 shrink-0 rounded" style={{ background: r.color }} />
+            <span className="text-sm font-semibold text-[#C7D0D3]">{r.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function MapaInfografia({
   resaltados,
-  zona,
   className,
 }: {
   resaltados: ResaltadoMapa[];
   zona?: ZonaMinera;
   className?: string;
 }) {
-  const callouts = useMemo(() => distribuirCallouts(resaltados), [resaltados]);
+  const grupos = useMemo(() => agruparCallouts(resaltados), [resaltados]);
+  const todos = useMemo(() => [...grupos.top, ...grupos.left, ...grupos.right, ...grupos.bottom], [grupos]);
 
   // Pinta cada departamento destacado con el color de severidad que le
   // corresponde (borde de su caja), en vez de dejar todo el mapa en el
@@ -276,99 +283,95 @@ function MapaInfografia({
     return html;
   }, [resaltados]);
 
-  const legendaRight = callouts.find((c) => c.lado === "right");
-  const legendX = legendaRight ? legendaRight.boxX : 1200 + SIDE_MARGIN - BOX_W - 20;
-  const legendY = legendaRight ? legendaRight.boxY + BOX_H + 50 : MAP_BOTTOM / 2 - 110;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const boxRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [overlay, setOverlay] = useState({ w: 0, h: 0, lineas: [] as { region: string; d: string }[] });
+
+  useLayoutEffect(() => {
+    function medir() {
+      const origen = containerRef.current?.getBoundingClientRect();
+      const mapa = mapRef.current?.getBoundingClientRect();
+      if (!origen || !mapa) return;
+      const lineas = todos.flatMap((c) => {
+        const boxEl = boxRefs.current[c.region];
+        if (!boxEl) return [];
+        const pin = {
+          x: mapa.left - origen.left + ((c.p.x - MAPA_VB.x) / MAPA_VB.w) * mapa.width,
+          y: mapa.top - origen.top + ((c.p.y - MAPA_VB.y) / MAPA_VB.h) * mapa.height,
+        };
+        const ancla = puntoAncla(c.lado, boxEl.getBoundingClientRect(), origen);
+        return [{ region: c.region, d: lineaGuia(c.lado, pin, ancla) }];
+      });
+      setOverlay({ w: origen.width, h: origen.height, lineas });
+    }
+    medir();
+    const ro = new ResizeObserver(medir);
+    if (containerRef.current) ro.observe(containerRef.current);
+    window.addEventListener("resize", medir);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", medir);
+    };
+  }, [todos]);
 
   return (
-    <div className={cn("rounded-lg bg-black p-3 md:p-6", className)}>
-      <svg
-        viewBox={`${VB_X} ${VB_Y} ${VB_W} ${VB_H}`}
-        role="img"
-        aria-label="Mapa de riesgo nacional del Perú"
-        className="w-full"
-        style={{ aspectRatio: `${VB_W} / ${VB_H}` }}
-      >
-        <g dangerouslySetInnerHTML={{ __html: mapaConColor }} />
-
-        {/* callouts con línea guía en ángulo recto, distribuidos por zona */}
-        {callouts.map((c) => {
-          const tone = REPORT_SEVERITY[c.prioridad];
-          return (
-            <g key={c.region}>
-              <path d={calloutPath(c)} fill="none" stroke="#E7ECEE" strokeWidth="2.5" strokeDasharray="7 7" opacity={0.85} />
-              <circle cx={c.p.x} cy={c.p.y} r={13} fill="#F4F7F7" stroke={SIN_PARTICIPACION} strokeWidth="3.5">
-                <title>{c.region}</title>
-              </circle>
-
-              <foreignObject x={c.boxX} y={c.boxY} width={BOX_W} height={BOX_H}>
-                {/* eslint-disable-next-line react/no-unknown-property */}
-                <div
-                  xmlns="http://www.w3.org/1999/xhtml"
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    boxSizing: "border-box",
-                    borderRadius: 10,
-                    border: `3px dashed ${tone.border}`,
-                    background: "#0E1516",
-                    padding: "14px 16px",
-                    overflow: "hidden",
-                    fontFamily: "inherit",
-                  }}
-                >
-                  <div style={{ color: tone.border, fontWeight: 800, fontSize: 26, lineHeight: 1.15, marginBottom: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {c.region}
-                  </div>
-                  <div
-                    style={{
-                      color: "#F4F7F7",
-                      fontSize: 19,
-                      lineHeight: 1.3,
-                      display: "-webkit-box",
-                      WebkitLineClamp: 4,
-                      WebkitBoxOrient: "vertical",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {c.titulo}
-                  </div>
-                </div>
-              </foreignObject>
-            </g>
-          );
-        })}
-
-        {/* leyenda, dentro del mismo lienzo, como en la plantilla oficial */}
-        <foreignObject x={legendX} y={legendY} width={BOX_W} height={230}>
-          {/* eslint-disable-next-line react/no-unknown-property */}
-          <div xmlns="http://www.w3.org/1999/xhtml" style={{ fontFamily: "inherit" }}>
-            <div style={{ color: "#93A3A6", fontSize: 17, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 14 }}>
-              Nivel de riesgo
-            </div>
-            <LegendRowsHtml />
-          </div>
-        </foreignObject>
-      </svg>
-    </div>
-  );
-}
-
-function LegendRowsHtml() {
-  const rows: { color: string; label: string }[] = [
-    { color: REPORT_SEVERITY.P4.border, label: "Bajo" },
-    { color: REPORT_SEVERITY.P3.border, label: "Medio" },
-    { color: REPORT_SEVERITY.P2.border, label: "Alto" },
-    { color: REPORT_SEVERITY.P1.border, label: "Crítico" },
-  ];
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      {rows.map((r) => (
-        <div key={r.label} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ width: 24, height: 24, borderRadius: 6, background: r.color, flexShrink: 0 }} />
-          <span style={{ color: "#C7D0D3", fontSize: 24, fontWeight: 600 }}>{r.label}</span>
+    <div ref={containerRef} className={cn("relative rounded-lg bg-black p-4 md:p-8", className)}>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)_minmax(0,240px)] md:grid-rows-[auto_auto_auto]">
+        <div className="flex flex-wrap justify-center gap-4 md:col-span-3 md:row-start-1">
+          {grupos.top.map((c) => <CalloutBox key={c.region} c={c} boxRefs={boxRefs} />)}
         </div>
-      ))}
+
+        <div className="flex flex-col justify-center gap-4 md:col-start-1 md:row-start-2">
+          {grupos.left.map((c) => <CalloutBox key={c.region} c={c} boxRefs={boxRefs} />)}
+        </div>
+
+        <div ref={mapRef} className="relative mx-auto w-full max-w-[560px] self-center md:col-start-2 md:row-start-2">
+          <svg
+            viewBox={`${MAPA_VB.x} ${MAPA_VB.y} ${MAPA_VB.w} ${MAPA_VB.h}`}
+            role="img"
+            aria-label="Mapa de riesgo nacional del Perú"
+            className="w-full"
+          >
+            <g dangerouslySetInnerHTML={{ __html: mapaConColor }} />
+          </svg>
+          {todos.map((c) => (
+            <span
+              key={c.region}
+              className="absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F4F7F7]"
+              style={{
+                left: `${((c.p.x - MAPA_VB.x) / MAPA_VB.w) * 100}%`,
+                top: `${((c.p.y - MAPA_VB.y) / MAPA_VB.h) * 100}%`,
+                border: `3px solid ${SIN_PARTICIPACION}`,
+              }}
+              title={c.region}
+            />
+          ))}
+        </div>
+
+        <div className="flex flex-col justify-center gap-4 md:col-start-3 md:row-start-2">
+          {grupos.right.map((c) => <CalloutBox key={c.region} c={c} boxRefs={boxRefs} />)}
+          <LeyendaRiesgo />
+        </div>
+
+        <div className="flex flex-wrap justify-center gap-4 md:col-span-3 md:row-start-3">
+          {grupos.bottom.map((c) => <CalloutBox key={c.region} c={c} boxRefs={boxRefs} />)}
+        </div>
+      </div>
+
+      {/* En mobile todo se apila en una sola columna (mapa, luego cada
+          grupo de cajas en orden de lectura) — las líneas guía solo tienen
+          sentido cuando las cajas rodean el mapa en el layout de escritorio. */}
+      <svg
+        className="pointer-events-none absolute inset-0 hidden md:block"
+        width={overlay.w}
+        height={overlay.h}
+        viewBox={`0 0 ${overlay.w} ${overlay.h}`}
+      >
+        {overlay.lineas.map((l) => (
+          <path key={l.region} d={l.d} fill="none" stroke="#E7ECEE" strokeWidth={2} strokeDasharray="6 6" opacity={0.85} />
+        ))}
+      </svg>
     </div>
   );
 }

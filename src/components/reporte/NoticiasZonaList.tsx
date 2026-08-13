@@ -54,7 +54,7 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
       <section className="k2-fade-up">
         <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel nacional?" />
         <p className="mt-2 text-xs text-muted-foreground">Las noticias más relevantes de cada zona minera del país, no solo la de su operación.</p>
-        <FullBleed maxWidth={980}>
+        <FullBleed maxWidth={1440}>
           <SimpleMap resaltados={resaltados} zona={zona} />
         </FullBleed>
       </section>

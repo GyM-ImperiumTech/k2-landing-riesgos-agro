@@ -91,17 +91,19 @@ const SIN_PARTICIPACION = "#293D4A";
 // armónicamente alrededor — no solo a izquierda/derecha — igual que la
 // plantilla oficial de reportes.
 const MAP_BOTTOM = 1200;
-const SIDE_MARGIN = 360;
-const TOP_MARGIN = 300;
-const BOTTOM_MARGIN = 420;
+const BOX_W = 320;
+const BOX_H = 175;
+// Margen justo lo necesario para alojar la caja + un respiro corto hacia el
+// mapa — antes sobraba demasiado espacio muerto entre las cajas y la silueta.
+const SIDE_MARGIN = BOX_W + 40;
+const TOP_MARGIN = BOX_H + 40;
+const BOTTOM_MARGIN = BOX_H + 40;
 const VB_X = -SIDE_MARGIN;
 const VB_Y = -TOP_MARGIN;
 const VB_W = 1200 + SIDE_MARGIN * 2;
 const VB_H = TOP_MARGIN + MAP_BOTTOM + BOTTOM_MARGIN;
-const BOX_W = 320;
-const BOX_H = 190;
-const ROW_GAP = 40;
-const TRUNK_OFFSET = 60;
+const ROW_GAP = 32;
+const TRUNK_OFFSET = 50;
 
 export type ResaltadoMapa = { region: string; prioridad: Priority; titulo?: string; zona: ZonaMinera };
 
@@ -210,8 +212,8 @@ function distribuirCallouts(resaltados: ResaltadoMapa[]): Callout[] {
       callouts.push({ ...item, lado, boxX: startX + i * (BOX_W + ROW_GAP), boxY });
     });
   };
-  filaHorizontal(top, VB_Y + 30, "top");
-  filaHorizontal(bottom, MAP_BOTTOM + BOTTOM_MARGIN - BOX_H - 30, "bottom");
+  filaHorizontal(top, VB_Y + 20, "top");
+  filaHorizontal(bottom, MAP_BOTTOM + BOTTOM_MARGIN - BOX_H - 20, "bottom");
 
   // izquierda / derecha: columna vertical centrada en la altura del mapa
   const columnaVertical = (items: ResaltadoConPos[], boxX: number, lado: Lado) => {
@@ -315,16 +317,16 @@ function MapaInfografia({
                     fontFamily: "inherit",
                   }}
                 >
-                  <div style={{ color: tone.border, fontWeight: 800, fontSize: 24, lineHeight: 1.15, marginBottom: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ color: tone.border, fontWeight: 800, fontSize: 26, lineHeight: 1.15, marginBottom: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {c.region}
                   </div>
                   <div
                     style={{
                       color: "#F4F7F7",
-                      fontSize: 18,
-                      lineHeight: 1.32,
+                      fontSize: 19,
+                      lineHeight: 1.3,
                       display: "-webkit-box",
-                      WebkitLineClamp: 5,
+                      WebkitLineClamp: 4,
                       WebkitBoxOrient: "vertical",
                       overflow: "hidden",
                     }}

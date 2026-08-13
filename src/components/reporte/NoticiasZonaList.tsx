@@ -6,7 +6,6 @@ import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import { ZONA_LABEL } from "@/data/prospectosMineria";
 import { noticiasPorZona, noticiasGlobales, analisisPorZona, recomendacionesSeguridad } from "@/data/contenidoReporteMineria";
 import type { NoticiaReporte, Priority, ZonaMinera } from "@/types/k2";
-import { Globe2 } from "lucide-react";
 
 const RANGO_PRIORIDAD: Record<Priority, number> = { P1: 0, P2: 1, P3: 2, P4: 3 };
 const ZONAS: ZonaMinera[] = ["norte", "centro", "sur"];
@@ -73,17 +72,8 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
       <section className="k2-fade-up">
         <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" />
         <p className="mt-2 text-xs text-muted-foreground">Noticias internacionales con posible impacto en el sector minero.</p>
-        <div className="mt-4 space-y-3">
-          {noticiasGlobales.map((n, i) => (
-            <div key={i} className="flex items-start gap-2.5 rounded-md border border-border/40 bg-card p-3">
-              <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-              <div>
-                <div className="text-sm font-medium leading-snug text-white">{n.titulo}</div>
-                <p className="mt-1 text-xs text-muted-foreground">{n.resumen}</p>
-                <div className="mt-1 text-xs text-muted-foreground">{n.fuente} · {new Date(n.fecha).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" })}</div>
-              </div>
-            </div>
-          ))}
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {noticiasGlobales.map((n, i) => <NoticiaZonaCard key={i} noticia={n} />)}
         </div>
       </section>
 

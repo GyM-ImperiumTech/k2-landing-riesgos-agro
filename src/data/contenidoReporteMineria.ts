@@ -11,6 +11,9 @@ import sur1 from "@/assets/noticias/sur-1.jpg";
 import sur2 from "@/assets/noticias/sur-2.jpg";
 import sur3 from "@/assets/noticias/sur-3.jpg";
 import sur4 from "@/assets/noticias/sur-4.jpg";
+import global1 from "@/assets/noticias/global-1.jpg";
+import global2 from "@/assets/noticias/global-2.jpg";
+import global3 from "@/assets/noticias/global-3.jpg";
 
 // ============================================================
 // Contenido de referencia para el reporte de prospección minera.
@@ -144,6 +147,7 @@ export const noticiasGlobales: NoticiaReporte[] = [
     fecha: "2026-08-08",
     fuente: "Reuters",
     prioridad: "P4",
+    imagen: global1,
   },
   {
     titulo: "Nuevas guías internacionales de debida diligencia en cadenas de suministro mineras",
@@ -151,6 +155,7 @@ export const noticiasGlobales: NoticiaReporte[] = [
     fecha: "2026-08-05",
     fuente: "ICMM — International Council on Mining and Metals",
     prioridad: "P3",
+    imagen: global2,
   },
   {
     titulo: "Aumentan incidentes de ciberseguridad dirigidos a operadores mineros en la región",
@@ -158,6 +163,7 @@ export const noticiasGlobales: NoticiaReporte[] = [
     fecha: "2026-08-01",
     fuente: "Bloomberg Línea",
     prioridad: "P3",
+    imagen: global3,
   },
 ];
 

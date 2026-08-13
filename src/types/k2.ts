@@ -230,6 +230,7 @@ export interface NoticiaReporte {
   region?: string;
   imagen?: string;
   palabraClave?: string;
+  detalle?: string;
 }
 
 export interface LandingLead {

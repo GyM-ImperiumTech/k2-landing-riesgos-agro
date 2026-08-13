@@ -56,6 +56,7 @@ function NoticiaDialog({ noticia, open, onOpenChange }: { noticia: NoticiaReport
           <DialogTitle className="text-lg text-white">{noticia.titulo}</DialogTitle>
         </DialogHeader>
         <p className="text-sm leading-relaxed text-white/90">{noticia.resumen}</p>
+        {noticia.detalle && <p className="text-sm leading-relaxed text-white/75">{noticia.detalle}</p>}
         <p className="text-xs text-muted-foreground">Fuente: {noticia.fuente}</p>
       </DialogContent>
     </Dialog>

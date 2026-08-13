@@ -86,20 +86,24 @@ const ZONE_COLOR: Record<ZonaMinera, string> = {
 
 const SIN_PARTICIPACION = "#293D4A";
 
-// Geometría del modo "infografía nacional": el lienzo se extiende a los
-// costados del mapa (0–1200) para alojar las cajas de callout, igual que la
+// Geometría del modo "infografía nacional": el lienzo se extiende por los 4
+// costados del mapa (0–1200) para alojar las cajas de callout distribuidas
+// armónicamente alrededor — no solo a izquierda/derecha — igual que la
 // plantilla oficial de reportes.
-const MARGIN = 340;
-const VB_X = -MARGIN;
-const VB_Y = -20;
-const VB_W = 1200 + MARGIN * 2;
-const VB_H = 1240;
-const BOX_W = 300;
-const BOX_H = 150;
-const SLOT_GAP = 26;
+const MAP_BOTTOM = 1200;
+const SIDE_MARGIN = 360;
+const TOP_MARGIN = 300;
+const BOTTOM_MARGIN = 420;
+const VB_X = -SIDE_MARGIN;
+const VB_Y = -TOP_MARGIN;
+const VB_W = 1200 + SIDE_MARGIN * 2;
+const VB_H = TOP_MARGIN + MAP_BOTTOM + BOTTOM_MARGIN;
+const BOX_W = 320;
+const BOX_H = 190;
+const ROW_GAP = 40;
 const TRUNK_OFFSET = 60;
 
-export type ResaltadoMapa = { region: string; prioridad: Priority; titulo?: string };
+export type ResaltadoMapa = { region: string; prioridad: Priority; titulo?: string; zona: ZonaMinera };
 
 export function SimpleMap({
   active = [],
@@ -170,6 +174,78 @@ export function SimpleMap({
 // Modo "infografía": pines blancos sobre el mapa + cajas de callout con
 // borde punteado por severidad + línea guía en ángulo recto + leyenda de 5
 // niveles, todo dentro del mismo lienzo — como la plantilla oficial.
+type ResaltadoConPos = ResaltadoMapa & { p: { x: number; y: number } };
+type Lado = "top" | "bottom" | "left" | "right";
+type Callout = ResaltadoConPos & { lado: Lado; boxX: number; boxY: number };
+
+// Distribuye cada callout alrededor del mapa según su zona — norte arriba,
+// sur abajo, centro a los costados — en vez de amontonarlos solo a izquierda
+// y derecha, para que el conjunto se vea proporcional en las 4 direcciones.
+function distribuirCallouts(resaltados: ResaltadoMapa[]): Callout[] {
+  const top: ResaltadoConPos[] = [];
+  const bottom: ResaltadoConPos[] = [];
+  const left: ResaltadoConPos[] = [];
+  const right: ResaltadoConPos[] = [];
+  let siguienteLadoCentro: "left" | "right" = "left";
+
+  for (const r of resaltados) {
+    const p = REGION_POS[r.region];
+    if (!p) continue;
+    const item = { ...r, p };
+    if (r.zona === "norte") top.push(item);
+    else if (r.zona === "sur") bottom.push(item);
+    else {
+      (siguienteLadoCentro === "left" ? left : right).push(item);
+      siguienteLadoCentro = siguienteLadoCentro === "left" ? "right" : "left";
+    }
+  }
+
+  const callouts: Callout[] = [];
+
+  // arriba / abajo: fila horizontal centrada sobre el ancho del mapa (0–1200)
+  const filaHorizontal = (items: ResaltadoConPos[], boxY: number, lado: Lado) => {
+    const totalW = items.length * BOX_W + (items.length - 1) * ROW_GAP;
+    const startX = 600 - totalW / 2;
+    items.forEach((item, i) => {
+      callouts.push({ ...item, lado, boxX: startX + i * (BOX_W + ROW_GAP), boxY });
+    });
+  };
+  filaHorizontal(top, VB_Y + 30, "top");
+  filaHorizontal(bottom, MAP_BOTTOM + BOTTOM_MARGIN - BOX_H - 30, "bottom");
+
+  // izquierda / derecha: columna vertical centrada en la altura del mapa
+  const columnaVertical = (items: ResaltadoConPos[], boxX: number, lado: Lado) => {
+    const totalH = items.length * BOX_H + (items.length - 1) * ROW_GAP;
+    const startY = MAP_BOTTOM / 2 - totalH / 2;
+    items.forEach((item, i) => {
+      callouts.push({ ...item, lado, boxX, boxY: startY + i * (BOX_H + ROW_GAP) });
+    });
+  };
+  columnaVertical(left, VB_X + 20, "left");
+  columnaVertical(right, 1200 + SIDE_MARGIN - BOX_W - 20, "right");
+
+  return callouts;
+}
+
+function calloutPath(c: Callout): string {
+  const { p, lado, boxX, boxY } = c;
+  if (lado === "top") {
+    const boxCx = boxX + BOX_W / 2;
+    const boxBottom = boxY + BOX_H;
+    const trunkY = boxBottom + (0 - boxBottom) / 2;
+    return `M ${p.x},${p.y} L ${p.x},${trunkY} L ${boxCx},${trunkY} L ${boxCx},${boxBottom}`;
+  }
+  if (lado === "bottom") {
+    const boxCx = boxX + BOX_W / 2;
+    const trunkY = MAP_BOTTOM + (boxY - MAP_BOTTOM) / 2;
+    return `M ${p.x},${p.y} L ${p.x},${trunkY} L ${boxCx},${trunkY} L ${boxCx},${boxY}`;
+  }
+  const boxCy = boxY + BOX_H / 2;
+  const trunkX = lado === "left" ? -TRUNK_OFFSET : 1200 + TRUNK_OFFSET;
+  const boxEdgeX = lado === "left" ? boxX + BOX_W : boxX;
+  return `M ${p.x},${p.y} L ${trunkX},${p.y} L ${trunkX},${boxCy} L ${boxEdgeX},${boxCy}`;
+}
+
 function MapaInfografia({
   resaltados,
   zona,
@@ -179,16 +255,7 @@ function MapaInfografia({
   zona?: ZonaMinera;
   className?: string;
 }) {
-  const izquierda: (ResaltadoMapa & { p: { x: number; y: number } })[] = [];
-  const derecha: (ResaltadoMapa & { p: { x: number; y: number } })[] = [];
-  for (const r of resaltados) {
-    const p = REGION_POS[r.region];
-    if (!p) continue;
-    (p.x < 600 ? izquierda : derecha).push({ ...r, p });
-  }
-
-  const slotY = (i: number) => 20 + i * (BOX_H + SLOT_GAP);
-  const legendTop = Math.max(20 + derecha.length * (BOX_H + SLOT_GAP), 40);
+  const callouts = useMemo(() => distribuirCallouts(resaltados), [resaltados]);
 
   // Pinta cada departamento destacado con el color de severidad que le
   // corresponde (borde de su caja), en vez de dejar todo el mapa en el
@@ -207,36 +274,32 @@ function MapaInfografia({
     return html;
   }, [resaltados]);
 
+  const legendaRight = callouts.find((c) => c.lado === "right");
+  const legendX = legendaRight ? legendaRight.boxX : 1200 + SIDE_MARGIN - BOX_W - 20;
+  const legendY = legendaRight ? legendaRight.boxY + BOX_H + 50 : MAP_BOTTOM / 2 - 110;
+
   return (
     <div className={cn("rounded-lg bg-black p-3 md:p-6", className)}>
       <svg
         viewBox={`${VB_X} ${VB_Y} ${VB_W} ${VB_H}`}
         role="img"
         aria-label="Mapa de riesgo nacional del Perú"
-        className="w-full aspect-[2120/1240]"
+        className="w-full"
+        style={{ aspectRatio: `${VB_W} / ${VB_H}` }}
       >
         <g dangerouslySetInnerHTML={{ __html: mapaConColor }} />
 
-        {/* callouts con línea guía en ángulo recto */}
-        {[...izquierda, ...derecha].map((r, idxGlobal) => {
-          const lado: 1 | -1 = izquierda.includes(r) ? -1 : 1;
-          const idx = lado === -1 ? izquierda.indexOf(r) : derecha.indexOf(r);
-          const tone = REPORT_SEVERITY[r.prioridad];
-          const boxX = lado === -1 ? -MARGIN + 20 : 1220;
-          const boxY = slotY(idx);
-          const boxCy = boxY + BOX_H / 2;
-          const trunkX = lado === -1 ? -TRUNK_OFFSET : 1200 + TRUNK_OFFSET;
-          const boxEdgeX = lado === -1 ? boxX + BOX_W : boxX;
-          const path = `M ${r.p.x},${r.p.y} L ${trunkX},${r.p.y} L ${trunkX},${boxCy} L ${boxEdgeX},${boxCy}`;
-
+        {/* callouts con línea guía en ángulo recto, distribuidos por zona */}
+        {callouts.map((c) => {
+          const tone = REPORT_SEVERITY[c.prioridad];
           return (
-            <g key={`${r.region}-${idxGlobal}`}>
-              <path d={path} fill="none" stroke="#E7ECEE" strokeWidth="2" strokeDasharray="6 6" opacity={0.8} />
-              <circle cx={r.p.x} cy={r.p.y} r={11} fill="#F4F7F7" stroke={SIN_PARTICIPACION} strokeWidth="3">
-                <title>{r.region}</title>
+            <g key={c.region}>
+              <path d={calloutPath(c)} fill="none" stroke="#E7ECEE" strokeWidth="2.5" strokeDasharray="7 7" opacity={0.85} />
+              <circle cx={c.p.x} cy={c.p.y} r={13} fill="#F4F7F7" stroke={SIN_PARTICIPACION} strokeWidth="3.5">
+                <title>{c.region}</title>
               </circle>
 
-              <foreignObject x={boxX} y={boxY} width={BOX_W} height={BOX_H}>
+              <foreignObject x={c.boxX} y={c.boxY} width={BOX_W} height={BOX_H}>
                 {/* eslint-disable-next-line react/no-unknown-property */}
                 <div
                   xmlns="http://www.w3.org/1999/xhtml"
@@ -244,29 +307,29 @@ function MapaInfografia({
                     width: "100%",
                     height: "100%",
                     boxSizing: "border-box",
-                    borderRadius: 8,
-                    border: `2.5px dashed ${tone.border}`,
+                    borderRadius: 10,
+                    border: `3px dashed ${tone.border}`,
                     background: "#0E1516",
-                    padding: "10px 13px",
+                    padding: "14px 16px",
                     overflow: "hidden",
                     fontFamily: "inherit",
                   }}
                 >
-                  <div style={{ color: tone.border, fontWeight: 800, fontSize: 18, lineHeight: 1.15, marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {r.region}
+                  <div style={{ color: tone.border, fontWeight: 800, fontSize: 24, lineHeight: 1.15, marginBottom: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {c.region}
                   </div>
                   <div
                     style={{
                       color: "#F4F7F7",
-                      fontSize: 14,
-                      lineHeight: 1.3,
+                      fontSize: 18,
+                      lineHeight: 1.32,
                       display: "-webkit-box",
                       WebkitLineClamp: 5,
                       WebkitBoxOrient: "vertical",
                       overflow: "hidden",
                     }}
                   >
-                    {r.titulo}
+                    {c.titulo}
                   </div>
                 </div>
               </foreignObject>
@@ -275,10 +338,10 @@ function MapaInfografia({
         })}
 
         {/* leyenda, dentro del mismo lienzo, como en la plantilla oficial */}
-        <foreignObject x={1200 + 20} y={legendTop} width={BOX_W} height={260}>
+        <foreignObject x={legendX} y={legendY} width={BOX_W} height={230}>
           {/* eslint-disable-next-line react/no-unknown-property */}
           <div xmlns="http://www.w3.org/1999/xhtml" style={{ fontFamily: "inherit" }}>
-            <div style={{ color: "#93A3A6", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>
+            <div style={{ color: "#93A3A6", fontSize: 17, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 14 }}>
               Nivel de riesgo
             </div>
             <LegendRowsHtml />
@@ -291,18 +354,17 @@ function MapaInfografia({
 
 function LegendRowsHtml() {
   const rows: { color: string; label: string }[] = [
-    { color: SIN_PARTICIPACION, label: "Sin participación" },
-    { color: REPORT_SEVERITY.P4.border, label: "Nivel bajo" },
-    { color: REPORT_SEVERITY.P3.border, label: "Nivel medio" },
-    { color: REPORT_SEVERITY.P2.border, label: "Nivel alto" },
-    { color: REPORT_SEVERITY.P1.border, label: "Nivel crítico" },
+    { color: REPORT_SEVERITY.P4.border, label: "Bajo" },
+    { color: REPORT_SEVERITY.P3.border, label: "Medio" },
+    { color: REPORT_SEVERITY.P2.border, label: "Alto" },
+    { color: REPORT_SEVERITY.P1.border, label: "Crítico" },
   ];
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {rows.map((r) => (
-        <div key={r.label} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 20, height: 20, borderRadius: 5, background: r.color, flexShrink: 0 }} />
-          <span style={{ color: "#C7D0D3", fontSize: 22 }}>{r.label}</span>
+        <div key={r.label} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <span style={{ width: 24, height: 24, borderRadius: 6, background: r.color, flexShrink: 0 }} />
+          <span style={{ color: "#C7D0D3", fontSize: 24, fontWeight: 600 }}>{r.label}</span>
         </div>
       ))}
     </div>

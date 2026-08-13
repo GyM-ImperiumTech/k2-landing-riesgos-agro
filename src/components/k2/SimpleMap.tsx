@@ -1,8 +1,39 @@
+import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { ZONA_LABEL, ZONA_REGIONES, getZonaByUbicacion } from "@/data/prospectosMineria";
 import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import type { Priority, ZonaMinera } from "@/types/k2";
 import peruMapRaw from "@/assets/peru-map.svg?raw";
+
+// id de cada <path> en el SVG oficial, por nombre de departamento (tal como
+// aparecen en REGION_POS) — para poder pintar el departamento exacto en el
+// color de severidad que le corresponde, no solo un pin encima.
+const SVG_ID_POR_NOMBRE: Record<string, string> = {
+  Tumbes: "tumbes",
+  Piura: "piura",
+  Lambayeque: "lambayeque",
+  Amazonas: "amazonas",
+  Cajamarca: "cajamarca",
+  "La Libertad": "la_x5F_libertad",
+  Áncash: "ancash",
+  Huánuco: "huanuco",
+  "San Martín": "san_x5F_martin",
+  Loreto: "loreto",
+  Pasco: "pasco",
+  Lima: "lima",
+  Junín: "junin",
+  Ucayali: "ucayali",
+  Huancavelica: "huancavelica",
+  Ica: "ica",
+  Ayacucho: "ayacucho",
+  Apurímac: "apurimac",
+  Cusco: "cusco",
+  "Madre de Dios": "madre_x5F_de_x5F_dios",
+  Arequipa: "arequipa",
+  Puno: "puno",
+  Moquegua: "moquegua",
+  Tacna: "tacna",
+};
 
 // Silueta real del Perú (mapa vectorial por departamento, mismo archivo de
 // referencia que la plantilla oficial de reportes). Se inyecta solo el
@@ -161,15 +192,32 @@ function MapaInfografia({
   const slotY = (i: number) => 20 + i * (BOX_H + SLOT_GAP);
   const legendTop = Math.max(20 + derecha.length * (BOX_H + SLOT_GAP), 40);
 
+  // Pinta cada departamento destacado con el color de severidad que le
+  // corresponde (borde de su caja), en vez de dejar todo el mapa en el
+  // mismo gris-azulado — igual que la plantilla de referencia.
+  const mapaConColor = useMemo(() => {
+    let html = PERU_MAP_INNER;
+    for (const r of resaltados) {
+      const svgId = SVG_ID_POR_NOMBRE[r.region];
+      if (!svgId) continue;
+      const tone = REPORT_SEVERITY[r.prioridad];
+      html = html.replace(
+        new RegExp(`(<path id="${svgId}"[^>]*?)(/>|>)`),
+        `$1 style="fill:${tone.border};opacity:0.9;"$2`,
+      );
+    }
+    return html;
+  }, [resaltados]);
+
   return (
-    <div className={cn("rounded-lg border border-border/60 bg-card p-4", className)}>
+    <div className={cn("rounded-lg bg-black p-3 md:p-6", className)}>
       <svg
         viewBox={`${VB_X} ${VB_Y} ${VB_W} ${VB_H}`}
         role="img"
         aria-label="Mapa de riesgo nacional del Perú"
         className="w-full aspect-[2120/1240]"
       >
-        <g dangerouslySetInnerHTML={{ __html: PERU_MAP_INNER }} />
+        <g dangerouslySetInnerHTML={{ __html: mapaConColor }} />
 
         {/* puntos sin actividad destacada: marcador tenue neutro */}
         {Object.entries(REGION_POS).map(([nombre, p]) => {

@@ -18,7 +18,7 @@ export function PublicReportShell({
   children: ReactNode;
 }) {
   return (
-    <div className="k2-landing relative min-h-screen bg-background">
+    <div className="k2-landing relative min-h-screen overflow-x-hidden bg-background">
       <CornerBrackets corner="top-right" />
       <CornerBrackets corner="bottom-left" />
 

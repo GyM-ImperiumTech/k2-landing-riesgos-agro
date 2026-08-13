@@ -1,8 +1,6 @@
 import { SimpleMap, type ResaltadoMapa } from "@/components/k2/SimpleMap";
 import { NoticiaZonaCard } from "@/components/reporte/NoticiaZonaCard";
 import { ReportHeading } from "@/components/k2/ReportHeading";
-import { priorityLabel } from "@/lib/labels";
-import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import { ZONA_LABEL } from "@/data/prospectosMineria";
 import { noticiasPorZona, noticiasGlobales, analisisPorZona, recomendacionesSeguridad } from "@/data/contenidoReporteMineria";
 import type { NoticiaReporte, Priority, ZonaMinera } from "@/types/k2";
@@ -42,27 +40,8 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
       <section className="k2-fade-up">
         <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel nacional?" />
         <p className="mt-2 text-xs text-muted-foreground">Las noticias más relevantes de cada zona minera del país, no solo la de su operación.</p>
-        <SimpleMap resaltados={resaltados} zona={zona} className="mt-4 h-auto" />
-
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {nacional.map((n, i) => {
-            const tone = REPORT_SEVERITY[n.prioridad];
-            return (
-              <div key={i} className="rounded-md border border-border/40 bg-card p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-accent">{ZONA_LABEL[n.zona]}</span>
-                  <span
-                    className="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase"
-                    style={{ border: `1px solid ${tone.border}`, color: tone.border }}
-                  >
-                    {priorityLabel[n.prioridad]}
-                  </span>
-                </div>
-                <div className="mt-1.5 text-sm font-medium leading-snug text-white">{n.titulo}</div>
-                <div className="mt-1 text-xs text-muted-foreground">{n.region} · {n.fuente}</div>
-              </div>
-            );
-          })}
+        <div className="relative left-1/2 right-1/2 -mx-[50vw] mt-4 w-screen max-w-none">
+          <SimpleMap resaltados={resaltados} zona={zona} />
         </div>
       </section>
 

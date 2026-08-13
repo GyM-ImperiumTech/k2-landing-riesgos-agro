@@ -11,6 +11,8 @@ import Suscribirse from "@/pages/Suscribirse";
 import SuscribirseMineria from "@/pages/SuscribirseMineria";
 import ReporteProspecto from "@/pages/ReporteProspecto";
 import NoticiasZona from "@/pages/NoticiasZona";
+import NoticiaZonaCorta from "@/pages/NoticiaZonaCorta";
+import CasosExitoZona from "@/pages/CasosExitoZona";
 import Inicio from "@/pages/Inicio";
 import Noticias from "@/pages/Noticias";
 import ReporteEditor from "@/pages/ReporteEditor";
@@ -37,6 +39,8 @@ const App = () => (
           <Route path="/suscribirse-mineria" element={<SuscribirseMineria />} />
           <Route path="/reporte/:prospectoId" element={<ReporteProspecto />} />
           <Route path="/reporte/zona/:zona" element={<NoticiasZona />} />
+          <Route path="/reporte/noticia/:zona" element={<NoticiaZonaCorta />} />
+          <Route path="/reporte/casos-exito/:zona" element={<CasosExitoZona />} />
           <Route element={<AppLayout />}>
             <Route path="/inicio" element={<Inicio />} />
             <Route path="/noticias" element={<Noticias />} />

@@ -1,0 +1,50 @@
+import type { ReactNode } from "react";
+import { CornerBrackets } from "@/components/k2/CornerBrackets";
+import { K2CtaFooter } from "@/components/reporte/K2CtaFooter";
+import k2LogoAsset from "@/assets/k2-logo.png.asset.json";
+
+// Armazon compartido por las plantillas publicas de K2: header con logo +
+// esquineras decorativas + divisor cian, y cierre (K2CtaFooter, seccion 5:
+// quienes somos + Grupo HNG/certificaciones + servicios + CTA + emergencia).
+export function PublicReportShell({
+  eyebrow,
+  titulo,
+  subtitulo,
+  children,
+}: {
+  eyebrow: string;
+  titulo: ReactNode;
+  subtitulo?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="k2-landing relative min-h-screen bg-background">
+      <CornerBrackets corner="top-right" />
+      <CornerBrackets corner="bottom-left" />
+
+      <header className="relative bg-background-elev text-foreground">
+        <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7 k2-fade-up">
+          <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
+          <div>
+            <span className="eyebrow">{eyebrow}</span>
+            <div className="mt-1.5 text-lg font-semibold text-white">{titulo}</div>
+            {subtitulo && <div className="text-xs text-foreground/70">{subtitulo}</div>}
+          </div>
+        </div>
+        <div className="cyan-divider" />
+      </header>
+
+      <main className="relative max-w-3xl mx-auto p-6 md:p-10 space-y-8">
+        {children}
+
+        <div className="cyan-divider" />
+
+        <K2CtaFooter />
+
+        <div className="pt-2 text-center text-xs text-muted-foreground border-t border-border/60">
+          <p className="pt-4">Elaborado por el equipo de inteligencia de K2 Seguridad y Resguardo.</p>
+        </div>
+      </main>
+    </div>
+  );
+}

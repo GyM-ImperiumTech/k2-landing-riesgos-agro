@@ -1,31 +1,18 @@
-import { SimpleMap } from "@/components/k2/SimpleMap";
-import { NoticiaCard } from "@/components/k2/NoticiaCard";
-import { NoticiaTable } from "@/components/reporte/NoticiaTable";
-import { ThreatTypes } from "@/components/reporte/ThreatTypes";
+import { SimpleMap, type ResaltadoMapa } from "@/components/k2/SimpleMap";
+import { NoticiaZonaCard } from "@/components/reporte/NoticiaZonaCard";
 import { ReportHeading } from "@/components/k2/ReportHeading";
-import { DashedStat } from "@/components/k2/DashedStat";
+import { priorityLabel } from "@/lib/labels";
+import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import { ZONA_LABEL } from "@/data/prospectosMineria";
-import { noticiasPorZona, noticiasGlobales, analisisPorZona } from "@/data/contenidoReporteMineria";
-import type { Priority, ZonaMinera } from "@/types/k2";
-import { Globe2, type LucideIcon } from "lucide-react";
+import { noticiasPorZona, noticiasGlobales, analisisPorZona, recomendacionesSeguridad } from "@/data/contenidoReporteMineria";
+import type { NoticiaReporte, Priority, ZonaMinera } from "@/types/k2";
+import { Globe2 } from "lucide-react";
 
-// Regiones con actividad reportada realmente (derivadas de las noticias de
-// cada zona), no todas las regiones del país — así el mapa distingue dónde
-// hay actividad reportada de dónde no.
-const REGIONES_CON_ACTIVIDAD = Array.from(
-  new Set(
-    Object.values(noticiasPorZona)
-      .flat()
-      .map((n) => n.region)
-      .filter((r): r is string => Boolean(r)),
-  ),
-);
+const RANGO_PRIORIDAD: Record<Priority, number> = { P1: 0, P2: 1, P3: 2, P4: 3 };
+const ZONAS: ZonaMinera[] = ["norte", "centro", "sur"];
 
-function contarPorSeveridad(prioridades: Priority[]) {
-  return prioridades.reduce(
-    (acc, p) => ({ ...acc, [p]: acc[p] + 1 }),
-    { P1: 0, P2: 0, P3: 0, P4: 0 } as Record<Priority, number>,
-  );
+function top2PorZona(z: ZonaMinera): NoticiaReporte[] {
+  return [...noticiasPorZona[z]].sort((a, b) => RANGO_PRIORIDAD[a.prioridad] - RANGO_PRIORIDAD[b.prioridad]).slice(0, 2);
 }
 
 export function NoticiasZonaList({ zona, subtituloNoticias }: {
@@ -33,75 +20,85 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
   subtituloNoticias?: string;
 }) {
   const noticiasZona = noticiasPorZona[zona];
-  const conteo = contarPorSeveridad(noticiasZona.map((n) => n.prioridad));
+
+  const nacional = ZONAS.flatMap((z) => top2PorZona(z).map((n) => ({ ...n, zona: z })));
+  const resaltados: ResaltadoMapa[] = nacional
+    .filter((n) => n.region)
+    .map((n) => ({ region: n.region!, prioridad: n.prioridad }));
 
   return (
     <>
-      {/* (a) Panorama de riesgo — analisis + estadisticas reales por severidad */}
-      <section>
-        <ReportHeading lineOne="Panorama de Riesgo" />
+      {/* 1 — ¿Qué está pasando a tu alrededor? */}
+      <section className="k2-fade-up">
+        <ReportHeading lineOne="¿Qué está pasando" lineTwo="a tu alrededor?" />
+        <p className="mt-2 text-xs text-muted-foreground">{subtituloNoticias ?? `Lo más relevante para la operación en ${ZONA_LABEL[zona]}`}</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {noticiasZona.map((n, i) => <NoticiaZonaCard key={i} noticia={n} />)}
+        </div>
+      </section>
+
+      <div className="cyan-divider" />
+
+      {/* 2 — ¿Qué está pasando a nivel nacional? */}
+      <section className="k2-fade-up">
+        <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel nacional?" />
+        <p className="mt-2 text-xs text-muted-foreground">Las noticias más relevantes de cada zona minera del país, no solo la de su operación.</p>
+        <SimpleMap resaltados={resaltados} zona={zona} className="mt-4 h-auto" />
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {nacional.map((n, i) => {
+            const tone = REPORT_SEVERITY[n.prioridad];
+            return (
+              <div key={i} className="rounded-md border border-border/40 bg-card p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-accent">{ZONA_LABEL[n.zona]}</span>
+                  <span
+                    className="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase"
+                    style={{ border: `1px solid ${tone.border}`, color: tone.border }}
+                  >
+                    {priorityLabel[n.prioridad]}
+                  </span>
+                </div>
+                <div className="mt-1.5 text-sm font-medium leading-snug text-white">{n.titulo}</div>
+                <div className="mt-1 text-xs text-muted-foreground">{n.region} · {n.fuente}</div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="cyan-divider" />
+
+      {/* 3 — ¿Qué está pasando a nivel mundial? */}
+      <section className="k2-fade-up">
+        <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" />
+        <p className="mt-2 text-xs text-muted-foreground">Noticias internacionales con posible impacto en el sector minero.</p>
+        <div className="mt-4 space-y-3">
+          {noticiasGlobales.map((n, i) => (
+            <div key={i} className="flex items-start gap-2.5 rounded-md border border-border/40 bg-card p-3">
+              <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+              <div>
+                <div className="text-sm font-medium leading-snug text-white">{n.titulo}</div>
+                <p className="mt-1 text-xs text-muted-foreground">{n.resumen}</p>
+                <div className="mt-1 text-xs text-muted-foreground">{n.fuente} · {new Date(n.fecha).toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" })}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="cyan-divider" />
+
+      {/* 4 — Proyecciones y recomendaciones */}
+      <section className="k2-fade-up">
+        <ReportHeading lineOne="Proyecciones y" lineTwo="recomendaciones" />
         <p className="mt-3 text-sm leading-relaxed text-white/90">{analisisPorZona[zona]}</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          <DashedStat priority="P1" value={String(conteo.P1)} label="incidentes en nivel crítico" />
-          <DashedStat priority="P2" value={String(conteo.P2)} label="incidentes en nivel alto" />
-          <DashedStat priority="P3" value={String(conteo.P3)} label="incidentes en nivel medio" />
-        </div>
+        <ul className="mt-4 space-y-1.5 text-sm text-white/90">
+          {recomendacionesSeguridad.map((r, i) => (
+            <li key={i} className="flex gap-2"><span className="text-accent">·</span><span>{r}</span></li>
+          ))}
+        </ul>
       </section>
-
-      <div className="cyan-divider" />
-
-      {/* (b) Mapa de riesgo a nivel nacional */}
-      <section>
-        <ReportHeading lineOne="Zonas de Riesgo Activo" lineTwo="Minería Perú" />
-        <p className="mt-2 text-xs text-muted-foreground">Zonas con actividad reportada en todo el país, no solo la de su operación.</p>
-        <SimpleMap active={REGIONES_CON_ACTIVIDAD} zona={zona} className="mt-4 h-auto" />
-      </section>
-
-      <div className="cyan-divider" />
-
-      {/* (c) Tipos de amenaza — contenido sectorial fijo */}
-      <section>
-        <ReportHeading lineOne="¿Qué tipo de amenazas" lineTwo="enfrenta su operación?" />
-        <div className="mt-4">
-          <ThreatTypes />
-        </div>
-      </section>
-
-      <div className="cyan-divider" />
-
-      {/* (d) Incidentes registrados de la zona, en tabla */}
-      <section>
-        <ReportHeading lineOne="Incidentes Registrados" lineTwo={subtituloNoticias ?? ZONA_LABEL[zona]} />
-        <div className="mt-4">
-          <NoticiaTable noticias={noticiasZona} />
-        </div>
-      </section>
-
-      <div className="cyan-divider" />
-
-      {/* (e) Noticias relevantes a nivel global */}
-      <Section icon={Globe2} title="Panorama global" subtitle="Noticias internacionales con posible impacto en el sector minero">
-        <div className="space-y-3">
-          {noticiasGlobales.map((n, i) => <NoticiaCard key={i} noticia={n} />)}
-        </div>
-      </Section>
     </>
-  );
-}
-
-function Section({ icon: Icon, title, subtitle, children }: { icon: LucideIcon; title: string; subtitle?: string; children: React.ReactNode }) {
-  return (
-    <section>
-      <div className="mb-3 flex items-start gap-2.5">
-        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent ring-1 ring-accent/20">
-          <Icon className="h-3.5 w-3.5" />
-        </div>
-        <div>
-          <div className="text-sm font-semibold text-white">{title}</div>
-          {subtitle && <div className="mt-0.5 text-xs text-muted-foreground">{subtitle}</div>}
-        </div>
-      </div>
-      {children}
-    </section>
   );
 }

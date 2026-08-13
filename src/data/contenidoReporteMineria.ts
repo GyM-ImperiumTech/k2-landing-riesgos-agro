@@ -1,9 +1,23 @@
 import type { NoticiaReporte, ZonaMinera } from "@/types/k2";
+import norte1 from "@/assets/noticias/norte-1.jpg";
+import norte2 from "@/assets/noticias/norte-2.jpg";
+import norte3 from "@/assets/noticias/norte-3.jpg";
+import norte4 from "@/assets/noticias/norte-4.jpg";
+import centro1 from "@/assets/noticias/centro-1.jpg";
+import centro2 from "@/assets/noticias/centro-2.jpg";
+import centro3 from "@/assets/noticias/centro-3.jpg";
+import centro4 from "@/assets/noticias/centro-4.jpg";
+import sur1 from "@/assets/noticias/sur-1.jpg";
+import sur2 from "@/assets/noticias/sur-2.jpg";
+import sur3 from "@/assets/noticias/sur-3.jpg";
+import sur4 from "@/assets/noticias/sur-4.jpg";
 
 // ============================================================
 // Contenido de referencia para el reporte de prospección minera.
 // El analista debe reemplazar estas noticias, el análisis y las
 // recomendaciones con la curaduría real antes de enviar cada envío.
+// Imágenes: fotografías reales de K2 (agentes/operación), uso ilustrativo
+// del contexto de la zona — no son fotos del incidente puntual descrito.
 // ============================================================
 
 export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
@@ -15,6 +29,7 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "Diario regional Panorama Cajamarquino",
       prioridad: "P2",
       region: "Cajamarca",
+      imagen: norte1,
     },
     {
       titulo: "Fiscalización ambiental refuerza monitoreo de calidad de agua en La Libertad",
@@ -23,6 +38,7 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "OEFA — Nota de prensa",
       prioridad: "P3",
       region: "La Libertad",
+      imagen: norte2,
     },
     {
       titulo: "Incidentes de robo de combustible en vías de acceso a operaciones de Piura",
@@ -31,6 +47,16 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "Policía Nacional del Perú — Piura",
       prioridad: "P3",
       region: "Piura",
+      imagen: norte3,
+    },
+    {
+      titulo: "Amazonas: reportan intento de invasión en zona de amortiguamiento de operación minera",
+      resumen: "Personal de seguridad detectó el ingreso de un grupo no identificado a terrenos colindantes con la concesión; se activó protocolo de contención sin incidentes mayores.",
+      fecha: "2026-08-01",
+      fuente: "Radio Programas — Corresponsalía Amazonas",
+      prioridad: "P2",
+      region: "Amazonas",
+      imagen: norte4,
     },
   ],
   centro: [
@@ -41,6 +67,7 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "Correo — Edición Junín",
       prioridad: "P2",
       region: "Junín",
+      imagen: centro1,
     },
     {
       titulo: "Lima: nueva norma municipal exige permisos adicionales de transporte de carga pesada",
@@ -49,6 +76,7 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "El Peruano",
       prioridad: "P3",
       region: "Lima",
+      imagen: centro2,
     },
     {
       titulo: "Áncash: alerta por movimientos sísmicos leves cerca de zonas de operación",
@@ -57,6 +85,16 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "IGP — Reporte sísmico",
       prioridad: "P4",
       region: "Áncash",
+      imagen: centro3,
+    },
+    {
+      titulo: "Pasco: comunidad exige mesa de diálogo por presunta afectación a fuente de agua",
+      resumen: "Dirigentes locales solicitan la intervención de la autoridad ambiental antes de escalar a medidas de fuerza; no se reportan bloqueos por el momento.",
+      fecha: "2026-08-03",
+      fuente: "Correo — Edición Pasco",
+      prioridad: "P2",
+      region: "Pasco",
+      imagen: centro4,
     },
   ],
   sur: [
@@ -67,6 +105,7 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "La República — Sur",
       prioridad: "P2",
       region: "Arequipa",
+      imagen: sur1,
     },
     {
       titulo: "Puno: persisten tensiones sociales en el corredor vial sur tras protestas de julio",
@@ -75,6 +114,7 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "Los Andes — Puno",
       prioridad: "P2",
       region: "Puno",
+      imagen: sur2,
     },
     {
       titulo: "Cusco: refuerzan seguridad vial tras incremento de asaltos a unidades de carga",
@@ -83,6 +123,7 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "Diario Sin Fronteras — Cusco",
       prioridad: "P3",
       region: "Cusco",
+      imagen: sur3,
     },
     {
       titulo: "Moquegua: avanza diálogo entre autoridades regionales y sector minero por infraestructura vial",
@@ -91,6 +132,7 @@ export const noticiasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
       fuente: "Correo — Edición Moquegua",
       prioridad: "P4",
       region: "Moquegua",
+      imagen: sur4,
     },
   ],
 };

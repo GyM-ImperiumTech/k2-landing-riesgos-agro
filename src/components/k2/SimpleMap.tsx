@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 import { ZONA_LABEL, ZONA_REGIONES, getZonaByUbicacion } from "@/data/prospectosMineria";
-import { priorityLabel } from "@/lib/labels";
 import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import type { Priority, ZonaMinera } from "@/types/k2";
 import peruMapRaw from "@/assets/peru-map.svg?raw";
@@ -8,9 +7,8 @@ import peruMapRaw from "@/assets/peru-map.svg?raw";
 // Silueta real del Perú (mapa vectorial por departamento, mismo archivo de
 // referencia que la plantilla oficial de reportes). Se inyecta solo el
 // contenido interno del SVG — conserva su propio <style> con el fill
-// #A9BBC4 — dentro de nuestro propio <svg viewBox="0 0 1200 1200">, para que
-// los pines/líneas/etiquetas que dibujamos encima queden en el mismo
-// sistema de coordenadas real del mapa.
+// #A9BBC4 — dentro de nuestro propio <svg>, para que pines/líneas/cajas que
+// dibujamos encima queden en el mismo sistema de coordenadas real del mapa.
 const PERU_MAP_INNER = peruMapRaw.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
 
 // Centro real de cada departamento (getBBox() sobre el SVG oficial, en el
@@ -57,7 +55,20 @@ const ZONE_COLOR: Record<ZonaMinera, string> = {
 
 const SIN_PARTICIPACION = "#293D4A";
 
-export type ResaltadoMapa = { region: string; prioridad: Priority };
+// Geometría del modo "infografía nacional": el lienzo se extiende a los
+// costados del mapa (0–1200) para alojar las cajas de callout, igual que la
+// plantilla oficial de reportes.
+const MARGIN = 460;
+const VB_X = -MARGIN;
+const VB_Y = -20;
+const VB_W = 1200 + MARGIN * 2;
+const VB_H = 1240;
+const BOX_W = 420;
+const BOX_H = 190;
+const SLOT_GAP = 40;
+const TRUNK_OFFSET = 80;
+
+export type ResaltadoMapa = { region: string; prioridad: Priority; titulo?: string };
 
 export function SimpleMap({
   active = [],
@@ -70,7 +81,9 @@ export function SimpleMap({
   resaltados?: ResaltadoMapa[];
   className?: string;
 }) {
-  const porRegion = new Map(resaltados?.map((r) => [r.region, r.prioridad]));
+  if (resaltados) {
+    return <MapaInfografia resaltados={resaltados} zona={zona} className={className} />;
+  }
 
   return (
     <div className={cn("rounded-lg border border-border/60 bg-card p-4", className)}>
@@ -78,45 +91,18 @@ export function SimpleMap({
         <svg
           viewBox="0 0 1200 1200"
           role="img"
-          aria-label="Mapa de riesgo nacional del Perú"
+          aria-label="Mapa de riesgo por zona minera"
           className="h-72 w-full max-w-[260px] shrink-0 self-center sm:self-start overflow-visible"
         >
           <g dangerouslySetInnerHTML={{ __html: PERU_MAP_INNER }} />
           {Object.entries(REGION_POS).map(([nombre, p]) => {
             const z = getZonaByUbicacion(nombre);
-            const prioridad = porRegion.get(nombre);
             const isActive = active.some((a) => a === nombre);
             const isUserZone = zona === z;
-
-            if (resaltados && prioridad) {
-              const tone = REPORT_SEVERITY[prioridad];
-              const lado = p.x < 600 ? -1 : 1;
-              const lx = p.x + lado * 130;
-              return (
-                <g key={nombre}>
-                  <line x1={p.x} y1={p.y} x2={lx} y2={p.y} stroke={tone.border} strokeWidth="4" strokeDasharray="9 9" opacity={0.85} />
-                  <circle cx={p.x} cy={p.y} r={28} fill={tone.border} stroke={SIN_PARTICIPACION} strokeWidth="3">
-                    <title>{nombre} · {priorityLabel[prioridad]}</title>
-                  </circle>
-                  <text
-                    x={lx + lado * 10}
-                    y={p.y}
-                    textAnchor={lado === -1 ? "end" : "start"}
-                    dominantBaseline="middle"
-                    fontSize="38"
-                    fontWeight={700}
-                    fill={tone.border}
-                  >
-                    {nombre}
-                  </text>
-                </g>
-              );
-            }
-
-            const color = resaltados ? SIN_PARTICIPACION : ZONE_COLOR[z];
+            const color = ZONE_COLOR[z];
             return (
               <g key={nombre}>
-                {isUserZone && !resaltados && (
+                {isUserZone && (
                   <circle cx={p.x} cy={p.y} r={isActive ? 42 : 32} fill="none" stroke={color} strokeWidth="5" opacity={0.5} />
                 )}
                 <circle cx={p.x} cy={p.y} r={isActive ? 26 : 15} fill={color} opacity={isActive ? 0.95 : 0.45}>
@@ -127,47 +113,162 @@ export function SimpleMap({
           })}
         </svg>
 
-        {resaltados ? (
-          <div className="flex-1 space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Nivel de riesgo</div>
-            <div className="grid gap-1.5 sm:grid-cols-2">
-              <LegendSwatch color={SIN_PARTICIPACION} label="Sin participación" />
-              <LegendSwatch color={REPORT_SEVERITY.P4.border} label="Nivel bajo" />
-              <LegendSwatch color={REPORT_SEVERITY.P3.border} label="Nivel medio" />
-              <LegendSwatch color={REPORT_SEVERITY.P2.border} label="Nivel alto" />
-              <LegendSwatch color={REPORT_SEVERITY.P1.border} label="Nivel crítico" />
-            </div>
-          </div>
-        ) : (
-          <div className="grid flex-1 gap-2 sm:grid-cols-3">
-            {(Object.keys(ZONA_LABEL) as ZonaMinera[]).map((z) => (
-              <div
-                key={z}
-                className={cn(
-                  "rounded-md border p-2.5 text-xs",
-                  z === zona ? "border-primary/50 bg-primary/5" : "border-border/60 bg-background/40",
-                )}
-              >
-                <div className="flex items-center gap-1.5 font-semibold">
-                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: ZONE_COLOR[z] }} />
-                  {ZONA_LABEL[z]}
-                  {z === zona && <span className="text-primary">· su zona</span>}
-                </div>
-                <div className="mt-1 text-muted-foreground">{ZONA_REGIONES[z].join(", ")}</div>
+        <div className="grid flex-1 gap-2 sm:grid-cols-3">
+          {(Object.keys(ZONA_LABEL) as ZonaMinera[]).map((z) => (
+            <div
+              key={z}
+              className={cn(
+                "rounded-md border p-2.5 text-xs",
+                z === zona ? "border-primary/50 bg-primary/5" : "border-border/60 bg-background/40",
+              )}
+            >
+              <div className="flex items-center gap-1.5 font-semibold">
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: ZONE_COLOR[z] }} />
+                {ZONA_LABEL[z]}
+                {z === zona && <span className="text-primary">· su zona</span>}
               </div>
-            ))}
-          </div>
-        )}
+              <div className="mt-1 text-muted-foreground">{ZONA_REGIONES[z].join(", ")}</div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 }
 
-function LegendSwatch({ color, label }: { color: string; label: string }) {
+// Modo "infografía": pines blancos sobre el mapa + cajas de callout con
+// borde punteado por severidad + línea guía en ángulo recto + leyenda de 5
+// niveles, todo dentro del mismo lienzo — como la plantilla oficial.
+function MapaInfografia({
+  resaltados,
+  zona,
+  className,
+}: {
+  resaltados: ResaltadoMapa[];
+  zona?: ZonaMinera;
+  className?: string;
+}) {
+  const porRegion = new Map(resaltados.map((r) => [r.region, r]));
+
+  const izquierda: (ResaltadoMapa & { p: { x: number; y: number } })[] = [];
+  const derecha: (ResaltadoMapa & { p: { x: number; y: number } })[] = [];
+  for (const r of resaltados) {
+    const p = REGION_POS[r.region];
+    if (!p) continue;
+    (p.x < 600 ? izquierda : derecha).push({ ...r, p });
+  }
+
+  const slotY = (i: number) => 20 + i * (BOX_H + SLOT_GAP);
+  const legendTop = Math.max(20 + derecha.length * (BOX_H + SLOT_GAP), 40);
+
   return (
-    <div className="flex items-center gap-2 text-xs">
-      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
-      <span className="text-muted-foreground">{label}</span>
+    <div className={cn("rounded-lg border border-border/60 bg-card p-4", className)}>
+      <svg
+        viewBox={`${VB_X} ${VB_Y} ${VB_W} ${VB_H}`}
+        role="img"
+        aria-label="Mapa de riesgo nacional del Perú"
+        className="w-full aspect-[2120/1240]"
+      >
+        <g dangerouslySetInnerHTML={{ __html: PERU_MAP_INNER }} />
+
+        {/* puntos sin actividad destacada: marcador tenue neutro */}
+        {Object.entries(REGION_POS).map(([nombre, p]) => {
+          if (porRegion.has(nombre)) return null;
+          return (
+            <circle key={nombre} cx={p.x} cy={p.y} r={13} fill={SIN_PARTICIPACION} opacity={0.5}>
+              <title>{nombre}</title>
+            </circle>
+          );
+        })}
+
+        {/* callouts con línea guía en ángulo recto */}
+        {[...izquierda, ...derecha].map((r, idxGlobal) => {
+          const lado: 1 | -1 = izquierda.includes(r) ? -1 : 1;
+          const idx = lado === -1 ? izquierda.indexOf(r) : derecha.indexOf(r);
+          const tone = REPORT_SEVERITY[r.prioridad];
+          const boxX = lado === -1 ? -MARGIN + 20 : 1220;
+          const boxY = slotY(idx);
+          const boxCy = boxY + BOX_H / 2;
+          const trunkX = lado === -1 ? -TRUNK_OFFSET : 1200 + TRUNK_OFFSET;
+          const boxEdgeX = lado === -1 ? boxX + BOX_W : boxX;
+          const path = `M ${r.p.x},${r.p.y} L ${trunkX},${r.p.y} L ${trunkX},${boxCy} L ${boxEdgeX},${boxCy}`;
+
+          return (
+            <g key={`${r.region}-${idxGlobal}`}>
+              <path d={path} fill="none" stroke="#E7ECEE" strokeWidth="2.5" strokeDasharray="8 8" opacity={0.8} />
+              <circle cx={r.p.x} cy={r.p.y} r={16} fill="#F4F7F7" stroke={SIN_PARTICIPACION} strokeWidth="4">
+                <title>{r.region}</title>
+              </circle>
+
+              <foreignObject x={boxX} y={boxY} width={BOX_W} height={BOX_H}>
+                {/* eslint-disable-next-line react/no-unknown-property */}
+                <div
+                  xmlns="http://www.w3.org/1999/xhtml"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    boxSizing: "border-box",
+                    borderRadius: 10,
+                    border: `3px dashed ${tone.border}`,
+                    background: "#0E1516",
+                    padding: "12px 16px",
+                    overflow: "hidden",
+                    fontFamily: "inherit",
+                  }}
+                >
+                  <div style={{ color: tone.border, fontWeight: 800, fontSize: 27, lineHeight: 1.15, marginBottom: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {r.region}
+                  </div>
+                  <div
+                    style={{
+                      color: "#F4F7F7",
+                      fontSize: 21,
+                      lineHeight: 1.3,
+                      display: "-webkit-box",
+                      WebkitLineClamp: 4,
+                      WebkitBoxOrient: "vertical",
+                      overflow: "hidden",
+                    }}
+                  >
+                    {r.titulo}
+                  </div>
+                </div>
+              </foreignObject>
+            </g>
+          );
+        })}
+
+        {/* leyenda, dentro del mismo lienzo, como en la plantilla oficial */}
+        <foreignObject x={1220} y={legendTop} width={BOX_W} height={340}>
+          {/* eslint-disable-next-line react/no-unknown-property */}
+          <div xmlns="http://www.w3.org/1999/xhtml" style={{ fontFamily: "inherit" }}>
+            <div style={{ color: "#93A3A6", fontSize: 20, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 14 }}>
+              Nivel de riesgo
+            </div>
+            <LegendRowsHtml />
+          </div>
+        </foreignObject>
+      </svg>
+    </div>
+  );
+}
+
+function LegendRowsHtml() {
+  const rows: { color: string; label: string }[] = [
+    { color: SIN_PARTICIPACION, label: "Sin participación" },
+    { color: REPORT_SEVERITY.P4.border, label: "Nivel bajo" },
+    { color: REPORT_SEVERITY.P3.border, label: "Nivel medio" },
+    { color: REPORT_SEVERITY.P2.border, label: "Nivel alto" },
+    { color: REPORT_SEVERITY.P1.border, label: "Nivel crítico" },
+  ];
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      {rows.map((r) => (
+        <div key={r.label} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ width: 20, height: 20, borderRadius: 5, background: r.color, flexShrink: 0 }} />
+          <span style={{ color: "#C7D0D3", fontSize: 22 }}>{r.label}</span>
+        </div>
+      ))}
     </div>
   );
 }

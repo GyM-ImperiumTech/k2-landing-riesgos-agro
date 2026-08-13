@@ -23,7 +23,7 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
   const nacional = ZONAS.flatMap((z) => top2PorZona(z).map((n) => ({ ...n, zona: z })));
   const resaltados: ResaltadoMapa[] = nacional
     .filter((n) => n.region)
-    .map((n) => ({ region: n.region!, prioridad: n.prioridad }));
+    .map((n) => ({ region: n.region!, prioridad: n.prioridad, titulo: n.titulo }));
 
   return (
     <>

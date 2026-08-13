@@ -89,15 +89,15 @@ const SIN_PARTICIPACION = "#293D4A";
 // Geometría del modo "infografía nacional": el lienzo se extiende a los
 // costados del mapa (0–1200) para alojar las cajas de callout, igual que la
 // plantilla oficial de reportes.
-const MARGIN = 460;
+const MARGIN = 340;
 const VB_X = -MARGIN;
 const VB_Y = -20;
 const VB_W = 1200 + MARGIN * 2;
 const VB_H = 1240;
-const BOX_W = 420;
-const BOX_H = 190;
-const SLOT_GAP = 40;
-const TRUNK_OFFSET = 80;
+const BOX_W = 300;
+const BOX_H = 150;
+const SLOT_GAP = 26;
+const TRUNK_OFFSET = 60;
 
 export type ResaltadoMapa = { region: string; prioridad: Priority; titulo?: string };
 
@@ -179,8 +179,6 @@ function MapaInfografia({
   zona?: ZonaMinera;
   className?: string;
 }) {
-  const porRegion = new Map(resaltados.map((r) => [r.region, r]));
-
   const izquierda: (ResaltadoMapa & { p: { x: number; y: number } })[] = [];
   const derecha: (ResaltadoMapa & { p: { x: number; y: number } })[] = [];
   for (const r of resaltados) {
@@ -219,16 +217,6 @@ function MapaInfografia({
       >
         <g dangerouslySetInnerHTML={{ __html: mapaConColor }} />
 
-        {/* puntos sin actividad destacada: marcador tenue neutro */}
-        {Object.entries(REGION_POS).map(([nombre, p]) => {
-          if (porRegion.has(nombre)) return null;
-          return (
-            <circle key={nombre} cx={p.x} cy={p.y} r={13} fill={SIN_PARTICIPACION} opacity={0.5}>
-              <title>{nombre}</title>
-            </circle>
-          );
-        })}
-
         {/* callouts con línea guía en ángulo recto */}
         {[...izquierda, ...derecha].map((r, idxGlobal) => {
           const lado: 1 | -1 = izquierda.includes(r) ? -1 : 1;
@@ -243,8 +231,8 @@ function MapaInfografia({
 
           return (
             <g key={`${r.region}-${idxGlobal}`}>
-              <path d={path} fill="none" stroke="#E7ECEE" strokeWidth="2.5" strokeDasharray="8 8" opacity={0.8} />
-              <circle cx={r.p.x} cy={r.p.y} r={16} fill="#F4F7F7" stroke={SIN_PARTICIPACION} strokeWidth="4">
+              <path d={path} fill="none" stroke="#E7ECEE" strokeWidth="2" strokeDasharray="6 6" opacity={0.8} />
+              <circle cx={r.p.x} cy={r.p.y} r={11} fill="#F4F7F7" stroke={SIN_PARTICIPACION} strokeWidth="3">
                 <title>{r.region}</title>
               </circle>
 
@@ -256,24 +244,24 @@ function MapaInfografia({
                     width: "100%",
                     height: "100%",
                     boxSizing: "border-box",
-                    borderRadius: 10,
-                    border: `3px dashed ${tone.border}`,
+                    borderRadius: 8,
+                    border: `2.5px dashed ${tone.border}`,
                     background: "#0E1516",
-                    padding: "12px 16px",
+                    padding: "10px 13px",
                     overflow: "hidden",
                     fontFamily: "inherit",
                   }}
                 >
-                  <div style={{ color: tone.border, fontWeight: 800, fontSize: 27, lineHeight: 1.15, marginBottom: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ color: tone.border, fontWeight: 800, fontSize: 18, lineHeight: 1.15, marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {r.region}
                   </div>
                   <div
                     style={{
                       color: "#F4F7F7",
-                      fontSize: 21,
+                      fontSize: 14,
                       lineHeight: 1.3,
                       display: "-webkit-box",
-                      WebkitLineClamp: 4,
+                      WebkitLineClamp: 5,
                       WebkitBoxOrient: "vertical",
                       overflow: "hidden",
                     }}
@@ -287,10 +275,10 @@ function MapaInfografia({
         })}
 
         {/* leyenda, dentro del mismo lienzo, como en la plantilla oficial */}
-        <foreignObject x={1220} y={legendTop} width={BOX_W} height={340}>
+        <foreignObject x={1200 + 20} y={legendTop} width={BOX_W} height={260}>
           {/* eslint-disable-next-line react/no-unknown-property */}
           <div xmlns="http://www.w3.org/1999/xhtml" style={{ fontFamily: "inherit" }}>
-            <div style={{ color: "#93A3A6", fontSize: 20, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 14 }}>
+            <div style={{ color: "#93A3A6", fontSize: 14, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>
               Nivel de riesgo
             </div>
             <LegendRowsHtml />

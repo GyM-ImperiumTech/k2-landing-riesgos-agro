@@ -148,6 +148,7 @@ export const noticiasGlobales: NoticiaReporte[] = [
     fuente: "Reuters",
     prioridad: "P4",
     imagen: global1,
+    palabraClave: "USD 4.20/lb",
   },
   {
     titulo: "Nuevas guías internacionales de debida diligencia en cadenas de suministro mineras",
@@ -156,11 +157,13 @@ export const noticiasGlobales: NoticiaReporte[] = [
     fuente: "ICMM — International Council on Mining and Metals",
     prioridad: "P3",
     imagen: global2,
+    palabraClave: "debida diligencia",
   },
   {
     titulo: "Aumentan incidentes de ciberseguridad dirigidos a operadores mineros en la región",
     resumen: "Firmas de ciberseguridad reportan un incremento de intentos de intrusión a sistemas de control industrial (OT) en compañías mineras de Latinoamérica.",
     fecha: "2026-08-01",
+    palabraClave: "ciberseguridad",
     fuente: "Bloomberg Línea",
     prioridad: "P3",
     imagen: global3,

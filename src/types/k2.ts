@@ -229,6 +229,7 @@ export interface NoticiaReporte {
   prioridad: Priority;
   region?: string;
   imagen?: string;
+  palabraClave?: string;
 }
 
 export interface LandingLead {

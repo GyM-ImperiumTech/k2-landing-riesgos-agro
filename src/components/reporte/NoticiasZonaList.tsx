@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import { SimpleMap, type ResaltadoMapa } from "@/components/k2/SimpleMap";
-import { NoticiaZonaCard } from "@/components/reporte/NoticiaZonaCard";
+import { NoticiaZonaBloque, NoticiaMundialCard } from "@/components/reporte/NoticiaZonaCard";
 import { ReportHeading } from "@/components/k2/ReportHeading";
 import { ZONA_LABEL } from "@/data/prospectosMineria";
 import { noticiasPorZona, noticiasGlobales, analisisPorZona, recomendacionesSeguridad } from "@/data/contenidoReporteMineria";
@@ -10,6 +11,17 @@ const ZONAS: ZonaMinera[] = ["norte", "centro", "sur"];
 
 function top2PorZona(z: ZonaMinera): NoticiaReporte[] {
   return [...noticiasPorZona[z]].sort((a, b) => RANGO_PRIORIDAD[a.prioridad] - RANGO_PRIORIDAD[b.prioridad]).slice(0, 2);
+}
+
+// Rompe el ancho limitado de la columna de contenido (max-w-3xl) sin llegar
+// a ocupar toda la pantalla en monitores grandes — evita que el mapa o los
+// bloques de noticias se vean desproporcionados.
+function FullBleed({ children, maxWidth }: { children: ReactNode; maxWidth: number }) {
+  return (
+    <div className="relative left-1/2 mt-4 -translate-x-1/2" style={{ width: "100vw", maxWidth }}>
+      {children}
+    </div>
+  );
 }
 
 export function NoticiasZonaList({ zona, subtituloNoticias }: {
@@ -29,9 +41,11 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
       <section className="k2-fade-up">
         <ReportHeading lineOne="¿Qué está pasando" lineTwo="a tu alrededor?" />
         <p className="mt-2 text-xs text-muted-foreground">{subtituloNoticias ?? `Lo más relevante para la operación en ${ZONA_LABEL[zona]}`}</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {noticiasZona.map((n, i) => <NoticiaZonaCard key={i} noticia={n} />)}
-        </div>
+        <FullBleed maxWidth={1100}>
+          <div className="flex flex-col gap-3 overflow-hidden rounded-lg border border-border/40">
+            {noticiasZona.map((n, i) => <NoticiaZonaBloque key={i} noticia={n} index={i} />)}
+          </div>
+        </FullBleed>
       </section>
 
       <div className="cyan-divider" />
@@ -40,9 +54,9 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
       <section className="k2-fade-up">
         <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel nacional?" />
         <p className="mt-2 text-xs text-muted-foreground">Las noticias más relevantes de cada zona minera del país, no solo la de su operación.</p>
-        <div className="relative left-1/2 right-1/2 -mx-[50vw] mt-4 w-screen max-w-none">
+        <FullBleed maxWidth={980}>
           <SimpleMap resaltados={resaltados} zona={zona} />
-        </div>
+        </FullBleed>
       </section>
 
       <div className="cyan-divider" />
@@ -51,9 +65,11 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
       <section className="k2-fade-up">
         <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" />
         <p className="mt-2 text-xs text-muted-foreground">Noticias internacionales con posible impacto en el sector minero.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {noticiasGlobales.map((n, i) => <NoticiaZonaCard key={i} noticia={n} />)}
-        </div>
+        <FullBleed maxWidth={1100}>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {noticiasGlobales.map((n, i) => <NoticiaMundialCard key={i} noticia={n} />)}
+          </div>
+        </FullBleed>
       </section>
 
       <div className="cyan-divider" />

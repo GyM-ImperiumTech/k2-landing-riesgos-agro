@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { CornerBrackets } from "@/components/k2/CornerBrackets";
 import { K2CtaFooter } from "@/components/reporte/K2CtaFooter";
 import k2LogoAsset from "@/assets/k2-logo.png.asset.json";
+import reporteBg from "@/assets/reporte-bg.jpg";
 
 // Armazon compartido por las plantillas publicas de K2: header con logo +
 // esquineras decorativas + divisor cian, y cierre (K2CtaFooter, seccion 5:
@@ -19,6 +20,13 @@ export function PublicReportShell({
 }) {
   return (
     <div className="k2-landing relative min-h-screen overflow-x-hidden bg-background">
+      {/* Fondo con imagen a opacidad mínima + degradado, para dar más
+          cuerpo al formato sin competir con el texto. */}
+      <div className="pointer-events-none fixed inset-0 -z-10">
+        <img src={reporteBg} alt="" className="h-full w-full object-cover opacity-[0.07] grayscale" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/85 to-background" />
+      </div>
+
       <CornerBrackets corner="top-right" />
       <CornerBrackets corner="bottom-left" />
 

@@ -37,27 +37,34 @@ function tituloConResaltado(titulo: string, palabraClave?: string) {
   );
 }
 
+// Popup de detalle: mismo reparto que "Panorama de Riesgo" — texto a la
+// izquierda, foto a la derecha (apilado en mobile, con la foto primero).
 function NoticiaDialog({ noticia, open, onOpenChange }: { noticia: NoticiaReporte; open: boolean; onOpenChange: (v: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="k2-landing max-w-lg bg-background text-foreground border-border/60">
-        {noticia.imagen && (
-          <div className="-mx-6 -mt-6 mb-2 aspect-[16/9] overflow-hidden">
-            <img src={noticia.imagen} alt="" className="h-full w-full object-cover grayscale-[35%]" />
+      <DialogContent className="k2-landing max-h-[90vh] w-[calc(100vw-2rem)] max-w-3xl gap-0 overflow-y-auto border-border/60 bg-background p-0 text-foreground sm:max-w-3xl">
+        <div className="grid gap-5 p-5 md:grid-cols-2 md:gap-7 md:p-7">
+          <div className="order-2 md:order-1">
+            <DialogHeader className="space-y-0 text-left">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <SeverityTag noticia={noticia} />
+                <span className="text-xs text-muted-foreground">
+                  {fmtFecha(noticia.fecha)}{noticia.region ? ` · ${noticia.region}` : ""}
+                </span>
+              </div>
+              <DialogTitle className="mt-2.5 text-lg leading-snug text-white md:text-xl">{noticia.titulo}</DialogTitle>
+            </DialogHeader>
+            <p className="mt-3 text-sm leading-relaxed text-white/90">{noticia.resumen}</p>
+            {noticia.detalle && <p className="mt-3 text-sm leading-relaxed text-white/75">{noticia.detalle}</p>}
+            <p className="mt-4 text-xs text-muted-foreground">Fuente: {noticia.fuente}</p>
           </div>
-        )}
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <SeverityTag noticia={noticia} />
-            <span className="text-xs text-muted-foreground">
-              {fmtFecha(noticia.fecha)}{noticia.region ? ` · ${noticia.region}` : ""}
-            </span>
-          </div>
-          <DialogTitle className="text-lg text-white">{noticia.titulo}</DialogTitle>
-        </DialogHeader>
-        <p className="text-sm leading-relaxed text-white/90">{noticia.resumen}</p>
-        {noticia.detalle && <p className="text-sm leading-relaxed text-white/75">{noticia.detalle}</p>}
-        <p className="text-xs text-muted-foreground">Fuente: {noticia.fuente}</p>
+
+          {noticia.imagen && (
+            <div className="order-1 md:order-2">
+              <img src={noticia.imagen} alt="" className="aspect-[4/3] w-full rounded-md object-cover" />
+            </div>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -123,47 +130,6 @@ export function NoticiaMundialCard({ noticia }: { noticia: NoticiaReporte }) {
             className="inline-flex w-fit items-center rounded-full bg-accent px-4 py-1.5 text-[11px] font-bold uppercase tracking-wide text-background transition-transform hover:scale-105"
           >
             Ver más
-          </button>
-        </div>
-      </div>
-
-      <NoticiaDialog noticia={noticia} open={abierto} onOpenChange={setAbierto} />
-    </>
-  );
-}
-
-// Bloque a todo el ancho, imagen + panel de texto alternando de lado —
-// pensado para las secciones "a tu alrededor" / "a nivel mundial", donde
-// cada noticia debe leerse con más peso, no como una tarjeta pequeña.
-export function NoticiaZonaBloque({ noticia, index }: { noticia: NoticiaReporte; index: number }) {
-  const [abierto, setAbierto] = useState(false);
-  const invertido = index % 2 === 1;
-
-  return (
-    <>
-      <div className={cn("flex flex-col md:min-h-[260px] md:flex-row", invertido && "md:flex-row-reverse")}>
-        {noticia.imagen && (
-          <div className="relative aspect-[16/9] w-full overflow-hidden md:aspect-auto md:w-1/2">
-            <img src={noticia.imagen} alt="" loading="lazy" className="h-full w-full object-cover grayscale-[35%]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent md:hidden" />
-          </div>
-        )}
-        <div className="flex w-full flex-col justify-center gap-3 bg-background-elev p-6 md:w-1/2 md:p-10">
-          <div className="flex items-center gap-2.5">
-            <SeverityTag noticia={noticia} />
-            <span className="text-xs text-muted-foreground">
-              {fmtFecha(noticia.fecha)}{noticia.region ? ` · ${noticia.region}` : ""}
-            </span>
-          </div>
-          <h3 className="text-xl font-bold leading-snug text-white md:text-2xl">{noticia.titulo}</h3>
-          <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{noticia.resumen}</p>
-          <button
-            type="button"
-            onClick={() => setAbierto(true)}
-            className="group mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-accent"
-          >
-            Ver más
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </button>
         </div>
       </div>

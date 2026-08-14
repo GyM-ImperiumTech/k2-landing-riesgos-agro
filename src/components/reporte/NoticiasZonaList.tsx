@@ -1,26 +1,19 @@
 import type { ReactNode } from "react";
-import { SimpleMap, type ResaltadoMapa } from "@/components/k2/SimpleMap";
-import { NoticiaZonaBloque, NoticiaMundialCard } from "@/components/reporte/NoticiaZonaCard";
+import { MapaZonasRiesgo } from "@/components/reporte/MapaZonasRiesgo";
+import { NoticiaMundialCard } from "@/components/reporte/NoticiaZonaCard";
 import { PanoramaRiesgo } from "@/components/reporte/PanoramaRiesgo";
 import { AlertasEstrategicas } from "@/components/reporte/AlertasEstrategicas";
 import { ReportHeading } from "@/components/k2/ReportHeading";
-import { ZONA_LABEL } from "@/data/prospectosMineria";
 import {
-  noticiasPorZona,
   noticiasGlobales,
   analisisPorZona,
   recomendacionesSeguridad,
   panoramaPorZona,
   alertasPorZona,
+  zonasRiesgoActivo,
+  fuenteZonasRiesgoActivo,
 } from "@/data/contenidoReporteMineria";
-import type { NoticiaReporte, Priority, ZonaMinera } from "@/types/k2";
-
-const RANGO_PRIORIDAD: Record<Priority, number> = { P1: 0, P2: 1, P3: 2, P4: 3 };
-const ZONAS: ZonaMinera[] = ["norte", "centro", "sur"];
-
-function top2PorZona(z: ZonaMinera): NoticiaReporte[] {
-  return [...noticiasPorZona[z]].sort((a, b) => RANGO_PRIORIDAD[a.prioridad] - RANGO_PRIORIDAD[b.prioridad]).slice(0, 2);
-}
+import type { ZonaMinera } from "@/types/k2";
 
 // Rompe el ancho limitado de la columna de contenido (max-w-3xl) sin llegar
 // a ocupar toda la pantalla en monitores grandes — evita que el mapa o los
@@ -33,17 +26,7 @@ function FullBleed({ children, maxWidth }: { children: ReactNode; maxWidth: numb
   );
 }
 
-export function NoticiasZonaList({ zona, subtituloNoticias }: {
-  zona: ZonaMinera;
-  subtituloNoticias?: string;
-}) {
-  const noticiasZona = noticiasPorZona[zona];
-
-  const nacional = ZONAS.flatMap((z) => top2PorZona(z).map((n) => ({ ...n, zona: z })));
-  const resaltados: ResaltadoMapa[] = nacional
-    .filter((n) => n.region)
-    .map((n) => ({ region: n.region!, prioridad: n.prioridad, titulo: n.titulo, zona: n.zona }));
-
+export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
   return (
     <>
       {/* Panorama de Riesgo — resumen ejecutivo + noticia más relevante */}
@@ -60,25 +43,11 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
 
       <div className="cyan-divider" />
 
-      {/* 1 — ¿Qué está pasando a tu alrededor? */}
+      {/* 2 — Zonas de Riesgo Activo (panorama nacional) */}
       <section className="k2-fade-up">
-        <ReportHeading lineOne="¿Qué está pasando" lineTwo="a tu alrededor?" />
-        <p className="mt-2 text-xs text-muted-foreground">{subtituloNoticias ?? `Lo más relevante para la operación en ${ZONA_LABEL[zona]}`}</p>
-        <FullBleed maxWidth={1100}>
-          <div className="flex flex-col gap-3 overflow-hidden rounded-lg border border-border/40">
-            {noticiasZona.map((n, i) => <NoticiaZonaBloque key={i} noticia={n} index={i} />)}
-          </div>
-        </FullBleed>
-      </section>
-
-      <div className="cyan-divider" />
-
-      {/* 2 — ¿Qué está pasando a nivel nacional? */}
-      <section className="k2-fade-up">
-        <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel nacional?" />
-        <p className="mt-2 text-xs text-muted-foreground">Las noticias más relevantes de cada zona minera del país, no solo la de su operación.</p>
-        <FullBleed maxWidth={1440}>
-          <SimpleMap resaltados={resaltados} zona={zona} />
+        <ReportHeading lineOne="Zonas de Riesgo Activo" lineTwo="Minería Perú" align="center" />
+        <FullBleed maxWidth={1280}>
+          <MapaZonasRiesgo zonas={zonasRiesgoActivo} fuente={fuenteZonasRiesgoActivo} />
         </FullBleed>
       </section>
 

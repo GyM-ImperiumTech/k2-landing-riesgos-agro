@@ -35,17 +35,21 @@ export function PublicReportShell({
 
       {portada}
 
-      <header className="relative bg-background-elev text-foreground">
-        <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7 k2-fade-up">
-          <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
-          <div>
-            <span className="eyebrow">{eyebrow}</span>
-            <div className="mt-1.5 text-lg font-semibold text-white">{titulo}</div>
-            {subtitulo && <div className="text-xs text-foreground/70">{subtitulo}</div>}
+      {/* La franja de header solo aplica a las landings sin portada: cuando hay
+          portada, ella ya identifica la pieza y repetirlo abajo era redundante. */}
+      {!portada && (
+        <header className="relative bg-background-elev text-foreground">
+          <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7 k2-fade-up">
+            <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
+            <div>
+              <span className="eyebrow">{eyebrow}</span>
+              <div className="mt-1.5 text-lg font-semibold text-white">{titulo}</div>
+              {subtitulo && <div className="text-xs text-foreground/70">{subtitulo}</div>}
+            </div>
           </div>
-        </div>
-        <div className="cyan-divider" />
-      </header>
+          <div className="cyan-divider" />
+        </header>
+      )}
 
       <main className="relative max-w-3xl mx-auto p-6 md:p-10 space-y-8">
         {children}

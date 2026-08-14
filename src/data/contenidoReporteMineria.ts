@@ -1,4 +1,4 @@
-import type { NoticiaReporte, PanoramaRiesgoZona, ZonaMinera } from "@/types/k2";
+import type { NoticiaReporte, PanoramaRiesgoZona, ZonaMinera, ZonaRiesgoActivo } from "@/types/k2";
 import norte1 from "@/assets/noticias/norte-1.jpg";
 import norte2 from "@/assets/noticias/norte-2.jpg";
 import norte3 from "@/assets/noticias/norte-3.jpg";
@@ -408,6 +408,72 @@ export const alertasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
     },
   ],
 };
+
+// ============================================================
+// "Zonas de Riesgo Activo — Minería Perú": panorama nacional (no depende de
+// la zona del destinatario), calcado de la plantilla oficial. Cada entrada
+// pinta su departamento con el color de criticidad y se conecta con una caja
+// de detalle a un costado del mapa.
+// ============================================================
+export const zonasRiesgoActivo: ZonaRiesgoActivo[] = [
+  {
+    region: "La Libertad",
+    titulo: "La Libertad - Pataz",
+    prioridad: "P1",
+    lado: "left",
+    cuerpo: [
+      { texto: "Guerra territorial por oro, " },
+      { texto: "52 homicidios en 2025, 13 trabajadores de seguridad asesinados", destacado: true },
+      { texto: " en un socavón, estado de emergencia prorrogado, " },
+      { texto: "~200 socavones ilegales.", destacado: true },
+    ],
+  },
+  {
+    region: "Pasco",
+    titulo: "Pasco - Machcan – Yarusyacán",
+    prioridad: "P2",
+    lado: "right",
+    cuerpo: [
+      { texto: "Asalto armado a mina formal en nov-2025, " },
+      { texto: "robo de 25 toneladas de concentrado con oro, 5 agentes heridos.", destacado: true },
+    ],
+  },
+  {
+    region: "Madre de Dios",
+    titulo: "Madre de Dios",
+    prioridad: "P2",
+    lado: "right",
+    cuerpo: [
+      { texto: "Minería aluvial ilegal y lavado de activos, banda “Guardianes de la Trocha” en La Pampa, " },
+      { texto: "+S/13.5 M en interdicción de equipos.", destacado: true },
+    ],
+  },
+  {
+    region: "Apurímac",
+    titulo: "Apurímac - Cotabambas",
+    prioridad: "P3",
+    lado: "left",
+    cuerpo: [
+      { texto: "Bloqueos del corredor sur", destacado: true },
+      { texto: " (+400 días desde 2016), " },
+      { texto: "ataque en Cotabambas y Grau", destacado: true },
+      { texto: " en mayo-2025 " },
+      { texto: "(38 heridos)", destacado: true },
+      { texto: ", 324 km del corredor cruzando ~37 comunidades." },
+    ],
+  },
+  {
+    region: "Cusco",
+    titulo: "Cusco - Corredor Vial Sur",
+    prioridad: "P1",
+    lado: "bottom",
+    cuerpo: [
+      { texto: "Bloqueos en Espinar por la expansión de una mina de cobre: diez comunidades paralizaron el corredor en 2025 exigiendo consulta previa y remediación ambiental, afectando el transporte de mineral." },
+    ],
+  },
+];
+
+export const fuenteZonasRiesgoActivo = "PCM Willaqniki, Defensoría del Pueblo, LaRepublica.pe — Junio–Julio 2026";
 
 export const analisisPorZona: Record<ZonaMinera, string> = {
   norte: "La conflictividad social en el corredor norte se mantiene en un nivel moderado, concentrada en demandas ambientales y de fiscalización hídrica. No se proyectan bloqueos prolongados en las próximas semanas, pero la fiscalización reforzada en La Libertad y los incidentes de robo de combustible en Piura sugieren mantener vigilancia sobre la cadena logística terrestre.",

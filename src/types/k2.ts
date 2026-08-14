@@ -23,6 +23,19 @@ export interface PanoramaRiesgoZona {
   };
 }
 
+// Callout del mapa "Zonas de Riesgo Activo": pinta un departamento con su
+// color de criticidad y lo conecta a una caja con el detalle del caso.
+export interface ZonaRiesgoActivo {
+  /** Departamento a pintar en el mapa (clave de REGION_POS / SVG). */
+  region: string;
+  /** Texto de la píldora de encabezado, ej. "La Libertad - Pataz". */
+  titulo: string;
+  prioridad: Priority;
+  /** Costado del mapa donde se ubica la caja. */
+  lado: "left" | "right" | "bottom";
+  cuerpo: TextoSegmento[];
+}
+
 export interface NoticiaReporte {
   titulo: string;
   resumen: string;

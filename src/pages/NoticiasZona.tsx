@@ -7,9 +7,9 @@ import { PortadaReporte } from "@/components/reporte/PortadaReporte";
 import { ZONA_LABEL, ZONA_REGIONES } from "@/data/prospectosMineria";
 import { trackPageView } from "@/lib/analytics";
 import type { ZonaMinera } from "@/types/k2";
-// TODO: reemplazar por la foto real que dio el usuario para la portada
-// (equipo K2 en socavón minero) en cuanto comparta la ruta del archivo.
-import portadaBg from "@/assets/reporte-bg.jpg";
+// Foto oficial de portada (equipo K2 saliendo del socavón), extraída de la
+// plantilla "REPORTE DE RIESGO - MINERÍA - JUNIO 2026.pdf".
+import portadaBg from "@/assets/portada-mina.jpg";
 
 const ZONAS_VALIDAS: ZonaMinera[] = ["norte", "centro", "sur"];
 
@@ -44,12 +44,6 @@ export default function NoticiasZona() {
       titulo={`K2 · Reporte de Riesgo · ${ZONA_LABEL[zonaValida]}`}
       portada={<PortadaReporte backgroundImage={portadaBg} periodo="Agosto 2026" />}
     >
-      <Card className="border-dashed border-border/70 bg-card/60">
-        <CardContent className="p-3 text-xs text-muted-foreground">
-          Reporte de referencia de la {ZONA_LABEL[zonaValida]} — regiones: {ZONA_REGIONES[zonaValida].join(", ")}. Contenido de ejemplo para revisión del analista antes del envío.
-        </CardContent>
-      </Card>
-
       <NoticiasZonaList zona={zonaValida} />
     </PublicReportShell>
   );

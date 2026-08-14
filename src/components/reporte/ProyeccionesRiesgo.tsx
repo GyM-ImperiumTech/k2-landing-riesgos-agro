@@ -56,7 +56,7 @@ export function ProyeccionesRiesgo({ proyecciones }: { proyecciones: ProyeccionR
                 <h3 className="mt-3 text-base font-bold leading-snug text-white sm:text-lg">{p.ambito}</h3>
 
                 {p.proyeccion && (
-                  <p className="mt-3 text-left text-sm leading-[1.7] text-white/85 sm:text-justify sm:leading-relaxed sm:tracking-[-0.01em]">
+                  <p className="mt-3 text-left text-sm leading-[1.7] text-white/85 sm:leading-relaxed">
                     {p.proyeccion}
                   </p>
                 )}
@@ -69,7 +69,7 @@ export function ProyeccionesRiesgo({ proyecciones }: { proyecciones: ProyeccionR
                 <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: tone.border }}>
                   Recomendación K2
                 </p>
-                <p className="mt-1.5 text-left text-sm leading-[1.7] text-white/90 sm:text-justify sm:leading-relaxed sm:tracking-[-0.01em]">
+                <p className="mt-1.5 text-left text-sm leading-[1.7] text-white/90 sm:leading-relaxed">
                   {p.recomendacion}
                 </p>
               </div>

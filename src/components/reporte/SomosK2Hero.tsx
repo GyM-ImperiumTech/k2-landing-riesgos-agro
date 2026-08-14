@@ -70,7 +70,7 @@ export function SomosK2Hero({
             <h3 className="text-2xl font-semibold leading-[1.15] text-white sm:text-3xl md:text-4xl">{resto}</h3>
           </div>
 
-          <p className="mt-6 text-sm leading-[1.7] text-white/90 sm:text-base lg:text-justify lg:leading-relaxed lg:tracking-[-0.01em]">
+          <p className="mt-6 text-sm leading-[1.7] text-white/90 sm:text-base lg:leading-relaxed">
             {texto}
           </p>
 

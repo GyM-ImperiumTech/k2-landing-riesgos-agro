@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { COLUMNA_HERO } from "@/components/reporte/FullBleed";
@@ -85,6 +85,24 @@ export function NoticiaHeroCarousel({
     [total, radar, zona, noticias],
   );
 
+  // Deslizamiento: funciona igual con el dedo y con el ratón porque los
+  // eventos de puntero unifican ambos. No se llama a preventDefault, así que
+  // el scroll vertical de la página sigue siendo el del navegador.
+  const gesto = useRef<{ x: number; y: number } | null>(null);
+
+  const alSoltar = (e: React.PointerEvent) => {
+    const ini = gesto.current;
+    gesto.current = null;
+    if (!ini) return;
+    const dx = e.clientX - ini.x;
+    const dy = e.clientY - ini.y;
+    // Umbral de 45px y gesto claramente horizontal: por debajo de eso es un
+    // clic suelto, y si domina el eje vertical el visitante está haciendo
+    // scroll, no cambiando de noticia.
+    if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy)) return;
+    ir(dx < 0 ? activo + 1 : activo - 1);
+  };
+
   // Auto-avance: el timeout se recrea con cada slide, así el tiempo de
   // lectura arranca de cero en cada cambio (incluso si fue manual).
   useEffect(() => {
@@ -103,11 +121,20 @@ export function NoticiaHeroCarousel({
       role="group"
       aria-roledescription="carrusel"
       aria-label={etiqueta}
-      className="relative overflow-hidden bg-black"
+      className="relative touch-pan-y overflow-hidden bg-black"
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
       onFocusCapture={() => setPausado(true)}
       onBlurCapture={() => setPausado(false)}
+      onPointerDown={(e) => {
+        // Los controles propios (miniaturas, flechas, enlace a la fuente) ya
+        // resuelven su clic; y la tira de miniaturas necesita su desplazamiento
+        // horizontal nativo, así que no se le roba el gesto.
+        if ((e.target as HTMLElement).closest("button, a, [data-tira-miniaturas]")) return;
+        gesto.current = { x: e.clientX, y: e.clientY };
+      }}
+      onPointerUp={alSoltar}
+      onPointerCancel={() => { gesto.current = null; }}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") { e.preventDefault(); ir(activo + 1); }
         if (e.key === "ArrowLeft") { e.preventDefault(); ir(activo - 1); }
@@ -133,10 +160,10 @@ export function NoticiaHeroCarousel({
               className={cn(
                 // Los collages oficiales son 3 fotos claras en horizontal: a
                 // opacidad plena el texto blanco encima perdía contraste. Se
-                // bajan a 82% sobre el fondo negro, que oscurece parejo sin
+                // bajan a 72% sobre el fondo negro, que oscurece parejo sin
                 // apagar la foto.
                 "absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 motion-reduce:transition-none",
-                i === activo ? "opacity-[0.82]" : "opacity-0",
+                i === activo ? "opacity-[0.72]" : "opacity-0",
               )}
             />
           ) : null
@@ -151,12 +178,13 @@ export function NoticiaHeroCarousel({
             el que va el texto. Desde md el texto se superpone a la foto, así
             que el velo negro tiene que ser bastante opaco del lado del texto y
             desvanecerse hacia la derecha para que la foto siga viéndose. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent md:bg-gradient-to-r md:from-black md:via-black/88 md:to-black/25" />
-        {/* Velo parejo suave: los collages tienen zonas muy claras (cielo,
-            sacos blancos) donde el degradado direccional no alcanza. Solo en
-            mobile: en escritorio el degradado ya cubre el lado del texto y
-            sumar otro velo apagaba la foto de más. */}
-        <div className="absolute inset-0 bg-black/15 md:hidden" />
+        {/* El texto llega hasta un ~58% del ancho, así que la parte opaca del
+            degradado tiene que cubrir esa franja entera: el corte anterior
+            aclaraba justo donde terminan los renglones más largos. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent md:bg-gradient-to-r md:from-black md:via-black/92 md:to-black/40" />
+        {/* Velo parejo: los collages tienen zonas muy claras (cielo, sacos
+            blancos) donde el degradado direccional no alcanza. */}
+        <div className="absolute inset-0 bg-black/15 md:bg-black/20" />
       </div>
 
       {/* La foto llega de borde a borde, pero el contenido se mantiene dentro
@@ -215,9 +243,9 @@ export function NoticiaHeroCarousel({
               abre huecos enormes entre palabras (se ve en el reporte publicado),
               y el entreletrado negativo que lo compensaba aprieta demasiado la
               lectura en pantalla chica. */}
-          <p className="mt-3.5 text-left text-sm leading-[1.7] text-white/95 sm:text-justify sm:text-base sm:leading-relaxed sm:tracking-[-0.01em]">{n.resumen}</p>
+          <p className="mt-3.5 text-left text-sm leading-[1.7] text-white/95 sm:text-base sm:leading-relaxed">{n.resumen}</p>
           {n.detalle && (
-            <p className="mt-3 text-left text-sm leading-[1.7] text-white/75 sm:mt-2.5 sm:text-justify sm:leading-relaxed sm:tracking-[-0.01em]">{n.detalle}</p>
+            <p className="mt-3 text-left text-sm leading-[1.7] text-white/75 sm:mt-2.5 sm:leading-relaxed">{n.detalle}</p>
           )}
 
           {/* Lectura K2: interpretación propia, marcada con una barra del color
@@ -227,7 +255,7 @@ export function NoticiaHeroCarousel({
               <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: tone.border }}>
                 Lectura K2
               </p>
-              <p className="mt-1 text-left text-sm leading-[1.7] text-white/85 sm:text-justify sm:leading-relaxed sm:tracking-[-0.01em]">
+              <p className="mt-1 text-left text-sm leading-[1.7] text-white/85 sm:leading-relaxed">
                 {n.lecturaK2}
               </p>
             </div>
@@ -255,7 +283,7 @@ export function NoticiaHeroCarousel({
           {n.queEnsena && (
             <div className="mt-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-accent/85">Qué puede enseñarnos</p>
-              <p className="mt-1 text-left text-sm leading-[1.7] text-white/85 sm:text-justify sm:leading-relaxed sm:tracking-[-0.01em]">
+              <p className="mt-1 text-left text-sm leading-[1.7] text-white/85 sm:leading-relaxed">
                 {n.queEnsena}
               </p>
             </div>
@@ -296,7 +324,10 @@ export function NoticiaHeroCarousel({
         <div className="flex min-w-0 flex-col gap-3 lg:items-end lg:gap-4 lg:self-end">
           {/* En lg la tira baja al final para quedar pegada a la esquina
               inferior derecha, con las flechas encima. */}
-          <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0 lg:order-2 lg:gap-3">
+          <div
+            data-tira-miniaturas
+            className="-mx-1 flex touch-pan-x gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0 lg:order-2 lg:gap-3"
+          >
             {noticias.map((it, i) => {
               const t = REPORT_SEVERITY[it.prioridad];
               const esActivo = i === activo;

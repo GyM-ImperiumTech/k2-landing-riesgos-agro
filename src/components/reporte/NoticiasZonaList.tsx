@@ -44,10 +44,10 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
 
       {/* 3 — ¿Qué está pasando a nivel mundial? */}
       <section className="k2-fade-up">
-        {/* Encabezado centrado, igual que el del mapa. */}
+        {/* Encabezado centrado, mismo formato que las demás secciones. */}
         <FullBleed>
           <div className={cn(COLUMNA_HERO, "text-center")}>
-            <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" align="center" unaLinea />
+            <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" align="center" />
             <p className="mt-2 text-xs text-muted-foreground">Noticias internacionales con posible impacto en el sector minero.</p>
           </div>
         </FullBleed>
@@ -64,7 +64,7 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
 
       {/* 4 — Proyecciones y recomendaciones */}
       <section className="k2-fade-up">
-        <ReportHeading lineOne="Proyecciones y" lineTwo="recomendaciones" />
+        <ReportHeading lineOne="Proyecciones y" lineTwo="recomendaciones" align="center" />
         <p className="mt-3 text-sm leading-relaxed text-white/90">{analisisPorZona[zona]}</p>
         <ul className="mt-4 space-y-1.5 text-sm text-white/90">
           {recomendacionesSeguridad.map((r, i) => (

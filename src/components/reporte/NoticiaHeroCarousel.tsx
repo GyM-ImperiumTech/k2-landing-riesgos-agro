@@ -141,7 +141,9 @@ export function NoticiaHeroCarousel({
             </span>
           </div>
 
-          <h3 className="mt-3 text-2xl font-extrabold uppercase leading-[1.1] text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.7)] sm:text-3xl md:text-4xl">
+          {/* Un escalon por debajo del titulo de seccion (2xl/3xl) y en
+              semibold: el titular no debe competir con el encabezado. */}
+          <h3 className="mt-3 text-lg font-semibold leading-snug text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.7)] sm:text-xl md:text-2xl">
             {resaltarPalabraClave ? tituloConResaltado(n.titulo, n.palabraClave) : n.titulo}
           </h3>
 
@@ -179,7 +181,7 @@ export function NoticiaHeroCarousel({
                   <span className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
                   {/* Solo el titular: el detalle completo se lee cuando la
                       noticia pasa a ser el slide principal. */}
-                  <span className="absolute inset-x-2 bottom-2 line-clamp-4 text-left text-[10px] font-bold leading-tight text-white sm:text-[11px] lg:text-xs">
+                  <span className="absolute inset-x-2 bottom-2 line-clamp-4 text-left text-[10px] font-semibold leading-tight text-white sm:text-[11px] lg:text-xs">
                     {it.titulo}
                   </span>
                 </button>

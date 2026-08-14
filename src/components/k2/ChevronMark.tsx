@@ -1,6 +1,17 @@
+import { REPORT_SEVERITY } from "@/lib/reportSeverity";
+
 // Trío de chevrones (》》》) usado en la plantilla oficial de reportes K2
 // para flanquear subtítulos. `flip` lo espeja para el lado derecho (《《《).
-export function ChevronMark({ flip = false, className }: { flip?: boolean; className?: string }) {
+export function ChevronMark({
+  flip = false,
+  tone = "accent",
+  className,
+}: {
+  flip?: boolean;
+  tone?: "accent" | "alerta";
+  className?: string;
+}) {
+  const stroke = tone === "alerta" ? REPORT_SEVERITY.P1.border : "hsl(var(--accent))";
   return (
     <svg
       aria-hidden="true"
@@ -13,7 +24,7 @@ export function ChevronMark({ flip = false, className }: { flip?: boolean; class
           key={x}
           d={`M ${x},1 L ${x + 9},10 L ${x},19`}
           fill="none"
-          stroke="hsl(var(--accent))"
+          stroke={stroke}
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"

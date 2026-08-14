@@ -12,9 +12,11 @@ const K2_WEBSITE_URL = "https://www.k2.com.pe";
 export function K2CtaFooter() {
   return (
     <section className="k2-fade-up space-y-5">
-      <div>
-        <ReportHeading lineOne="Somos K2" lineTwo="Especialistas en seguridad para entornos críticos" />
-      </div>
+      <ReportHeading
+        lineOne="Somos K2"
+        lineTwo="Especialistas en seguridad para entornos críticos"
+        align="center"
+      />
 
       <div className="flex items-center gap-3">
         <SomosParteGrupoHng className="h-8 w-auto opacity-90" />

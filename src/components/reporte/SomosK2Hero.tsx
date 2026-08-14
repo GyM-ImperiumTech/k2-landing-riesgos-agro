@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { COLUMNA_HERO } from "@/components/reporte/FullBleed";
 import { SomosParteGrupoHng } from "@/components/reporte/ReportBrandFooter";
 import { cn } from "@/lib/utils";
@@ -7,7 +8,16 @@ import somosK2 from "@/assets/somos-k2.jpg";
 // texto sobre el lado oscuro, con el degradado reforzando la legibilidad. El
 // título y el párrafo llegan del documento editorial (`experienciaK2`), que usa
 // el mismo texto en los tres reportes.
-export function SomosK2Hero({ titulo, texto }: { titulo: string; texto: string }) {
+export function SomosK2Hero({
+  titulo,
+  texto,
+  cta,
+}: {
+  titulo: string;
+  texto: string;
+  /** CTA que va justo debajo del párrafo descriptivo. */
+  cta?: ReactNode;
+}) {
   // El título viene como "+10 años protegiendo operaciones críticas": se parte
   // para conservar la composición del slide (cifra grande + resto del título).
   const m = titulo.match(/^\+(\d+)\s+(\S+)\s+(.*)$/);
@@ -52,6 +62,8 @@ export function SomosK2Hero({ titulo, texto }: { titulo: string; texto: string }
           <p className="mt-6 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/90 sm:text-base">
             {texto}
           </p>
+
+          {cta && <div className="mt-7">{cta}</div>}
         </div>
       </div>
     </div>

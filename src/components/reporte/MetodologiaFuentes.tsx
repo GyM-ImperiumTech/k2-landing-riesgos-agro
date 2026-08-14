@@ -24,39 +24,33 @@ export function MetodologiaFuentes({ metodologia }: { metodologia: MetodologiaRe
 
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-accent/80">Tipo de fuentes</p>
-          <ul className="mt-2 space-y-1.5">
-            {metodologia.tiposFuente.map((f) => (
-              <li key={f} className="flex gap-2 text-sm text-white/80">
-                <span aria-hidden className="mt-[0.5em] h-1 w-1 shrink-0 rounded-full bg-accent" />
-                <span className="text-justify tracking-[-0.01em]">{f}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-accent/80">Fuentes priorizadas</p>
+          <p className="mt-2 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/80">
+            {metodologia.fuentes}
+          </p>
         </div>
 
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-accent/80">Criterios metodológicos</p>
-          <ul className="mt-2 space-y-1.5">
-            {metodologia.criterios.map((c) => (
-              <li key={c} className="flex gap-2 text-sm text-white/80">
-                <span aria-hidden className="mt-[0.5em] h-1 w-1 shrink-0 rounded-full bg-accent" />
-                <span className="text-justify tracking-[-0.01em]">{c}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {metodologia.criterios && metodologia.criterios.length > 0 && (
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-accent/80">Criterios observados</p>
+            <ul className="mt-2 space-y-1.5">
+              {metodologia.criterios.map((c) => (
+                <li key={c} className="flex gap-2 text-sm text-white/80">
+                  <span aria-hidden className="mt-[0.5em] h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  <span className="text-justify tracking-[-0.01em]">{c}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div className="mt-6 space-y-3 border-t border-border/40 pt-5">
-        <p className="text-justify text-xs leading-relaxed tracking-[-0.01em] text-muted-foreground">
-          <span className="font-semibold text-white/70">Sobre la Lectura K2: </span>
-          {metodologia.notaLecturaK2}
-        </p>
-        <p className="text-justify text-xs leading-relaxed tracking-[-0.01em] text-muted-foreground">
-          <span className="font-semibold text-white/70">Sobre los niveles de riesgo: </span>
-          {metodologia.notaNiveles}
-        </p>
+        {metodologia.notas.map((n) => (
+          <p key={n} className="text-justify text-xs leading-relaxed tracking-[-0.01em] text-muted-foreground">
+            {n}
+          </p>
+        ))}
       </div>
     </div>
   );

@@ -16,6 +16,7 @@ export function PublicReportShell({
   subtitulo,
   portada,
   zona,
+  cierre,
   children,
 }: {
   eyebrow: string;
@@ -25,6 +26,8 @@ export function PublicReportShell({
   portada?: ReactNode;
   /** Zona del reporte — se propaga al bloque 06 para analítica. */
   zona?: string;
+  /** Contenido que va DESPUÉS del bloque 06 (ej. la metodología, bloque 07). */
+  cierre?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -64,6 +67,8 @@ export function PublicReportShell({
 
         {/* 06 · EXPERIENCIA K2 — bloque institucional. */}
         <K2CtaFooter zona={zona} />
+
+        {cierre}
       </main>
 
       {/* Footer: los números de emergencia cierran la página, a todo el ancho. */}

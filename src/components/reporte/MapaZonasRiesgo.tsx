@@ -120,31 +120,41 @@ function Callout({
       >
         {/* La amenaza predominante va primero y en versalitas: jerarquía
             visual para reducir la carga de texto sin recortar contenido. */}
-        {zona.amenaza && (
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider" style={{ color: tone.border }}>
-            {zona.amenaza}
+        {zona.nivelEtiqueta && (
+          <p className="mb-1 text-[10px] font-extrabold uppercase tracking-wider" style={{ color: tone.border }}>
+            Nivel K2: {zona.nivelEtiqueta}
           </p>
         )}
-        <Cuerpo segmentos={zona.cuerpo} />
-        {zona.fuente?.url && (
-          <a
-            href={zona.fuente.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() =>
-              track(EVENTOS.fuenteClic, {
-                radar: "mapa",
-                zona: zonaReporte,
-                foco: zona.titulo,
-                fuente: zona.fuente?.nombre,
-                url: zona.fuente?.url,
-              })
-            }
-            className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-white/80 underline-offset-4 hover:underline focus-visible:underline"
-          >
-            Ver fuente
-            <ArrowUpRight aria-hidden className="h-3 w-3" />
-          </a>
+        {zona.amenaza && <p className="mb-1.5 text-white/75">{zona.amenaza}</p>}
+        {zona.cuerpo && <Cuerpo segmentos={zona.cuerpo} />}
+
+        {/* Los focos traen una o dos fuentes de referencia. */}
+        {zona.fuentes && zona.fuentes.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            {zona.fuentes.map((f, i) =>
+              f.url ? (
+                <a
+                  key={f.url}
+                  href={f.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    track(EVENTOS.fuenteClic, {
+                      radar: "mapa",
+                      zona: zonaReporte,
+                      foco: zona.titulo,
+                      fuente: f.nombre,
+                      url: f.url,
+                    })
+                  }
+                  className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-white/80 underline-offset-4 hover:underline focus-visible:underline"
+                >
+                  Ver fuente{zona.fuentes && zona.fuentes.length > 1 ? ` ${i + 1}` : ""}
+                  <ArrowUpRight aria-hidden className="h-3 w-3" />
+                </a>
+              ) : null,
+            )}
+          </div>
         )}
       </div>
     </div>
@@ -212,12 +222,16 @@ export function MapaZonasRiesgo({ zonas, fuente, zona: zonaReporte, className }:
   const mapaConColor = useMemo(() => {
     let html = PERU_MAP_INNER;
     for (const z of zonas) {
-      const svgId = SVG_ID_POR_NOMBRE[z.region];
-      if (!svgId) continue;
-      html = html.replace(
-        new RegExp(`(<path id="${svgId}"[^>]*?)(/>|>)`),
-        `$1 style="fill:${MAP_FILL[z.prioridad]};"$2`,
-      );
+      // Un foco puede abarcar varios departamentos ("Junín–Pasco"): se pintan
+      // todos con el color del foco, no solo el que ancla la caja.
+      for (const nombre of z.regiones ?? [z.region]) {
+        const svgId = SVG_ID_POR_NOMBRE[nombre];
+        if (!svgId) continue;
+        html = html.replace(
+          new RegExp(`(<path id="${svgId}"[^>]*?)(/>|>)`),
+          `$1 style="fill:${MAP_FILL[z.prioridad]};"$2`,
+        );
+      }
     }
     return html;
   }, [zonas]);

@@ -12,9 +12,12 @@ import type { NoticiaReporte, ZonaMinera } from "@/types/k2";
  */
 export function AlertasEstrategicas({
   alertas,
+  bajada,
   zona,
 }: {
   alertas: NoticiaReporte[];
+  /** Bajada literal del documento, ej. "4 acontecimientos relevantes en la Zona Norte". */
+  bajada?: string;
   zona?: ZonaMinera;
 }) {
   return (
@@ -24,11 +27,7 @@ export function AlertasEstrategicas({
         lineOne="Radar Regional"
         align="center"
         tone="alerta"
-        // El conteo sale de los datos, no fijo: si el analista suma o quita
-        // una noticia, la bajada sigue siendo cierta.
-        subtitulo={`${alertas.length} ${
-          alertas.length === 1 ? "noticia relevante" : "noticias relevantes"
-        }${zona ? ` de la ${ZONA_LABEL[zona]}` : " de la zona"}`}
+        subtitulo={bajada ?? `${alertas.length} acontecimientos relevantes`}
       />
 
       <FullBleed>

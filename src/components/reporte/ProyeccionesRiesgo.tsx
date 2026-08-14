@@ -40,34 +40,31 @@ export function ProyeccionesRiesgo({ proyecciones }: { proyecciones: ProyeccionR
                 className="rounded-lg border-2 border-dashed p-4 sm:p-5"
                 style={{ borderColor: tone.border }}
               >
-                <h3 className="text-base font-bold leading-snug text-white sm:text-lg">{p.ambito}</h3>
+                {/* Nivel cualitativo, literal del documento — sin porcentajes. */}
+                <span
+                  className="inline-block rounded px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide sm:text-xs"
+                  style={{ background: tone.border, color: ALERTA_TEXTO[p.prioridad] }}
+                >
+                  Tendencia: {p.nivel}
+                </span>
 
-                {/* Nivel cualitativo — el reporte ya no expresa porcentajes. */}
-                <div className="mt-2.5 flex flex-wrap items-center gap-3">
-                  <span
-                    className="rounded px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide sm:text-xs"
-                    style={{ background: tone.border, color: ALERTA_TEXTO[p.prioridad] }}
-                  >
-                    {ALERTA_LABEL[p.prioridad]}
-                  </span>
-                  <span
-                    className="text-base font-extrabold uppercase leading-none tracking-wide sm:text-lg"
-                    style={{ color: tone.border }}
-                  >
-                    {p.nivel}
-                  </span>
-                </div>
+                <h3 className="mt-3 text-base font-bold leading-snug text-white sm:text-lg">{p.ambito}</h3>
 
-                <p className="mt-3 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/85">
-                  {p.proyeccion}
-                </p>
+                {p.proyeccion && (
+                  <p className="mt-3 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/85">
+                    {p.proyeccion}
+                  </p>
+                )}
               </div>
 
               <div
                 className="rounded-lg border-l-4 bg-background-elev p-4 sm:p-5"
                 style={{ borderColor: tone.border }}
               >
-                <p className="text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/90">
+                <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: tone.border }}>
+                  Recomendación K2
+                </p>
+                <p className="mt-1.5 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/90">
                   {p.recomendacion}
                 </p>
               </div>

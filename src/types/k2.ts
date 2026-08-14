@@ -23,18 +23,6 @@ export interface FuenteReporte {
   url?: string;
 }
 
-export interface PanoramaRiesgoZona {
-  intro: TextoSegmento[];
-  factores: string[];
-  cierre: TextoSegmento[];
-  destacada: {
-    imagen: string;
-    lugar: string;
-    fecha: string;
-    pie: string;
-  };
-}
-
 // ── 02 · LECTURA REGIONAL K2 ────────────────────────────────────────────
 /** Patrón observado en la región, con su explicación. */
 export interface PatronRegional {
@@ -51,36 +39,46 @@ export interface LecturaRegionalK2 {
 }
 
 // ── 05 · PROYECCIONES Y RECOMENDACIONES ─────────────────────────────────
-/**
- * Nivel cualitativo de la tendencia. Reemplaza a la probabilidad en % que
- * usaba la versión anterior: el reporte ya no expresa porcentajes.
- */
-export type NivelTendencia = "CRÍTICA" | "ALTA" | "MEDIO-ALTA" | "EN OBSERVACIÓN";
-
 export interface ProyeccionRiesgo {
-  /** Ámbito de la proyección, ej. "Corredor Minero Sur". */
+  /** Título de la tendencia, ej. "Explosivos y materiales sensibles". */
   ambito: string;
+  /** Solo define el color; el texto mostrado es `nivel`. */
   prioridad: Priority;
-  /** Categoría cualitativa de la tendencia (sin porcentajes). */
-  nivel: NivelTendencia;
-  proyeccion: string;
+  /**
+   * Nivel cualitativo, LITERAL del documento (sin porcentajes). Es texto libre
+   * y no una unión cerrada porque los reportes usan variantes como
+   * "CRÍTICA EN FOCOS ESPECÍFICOS" además de ALTA / MEDIO-ALTA.
+   */
+  nivel: string;
+  /** Detalle adicional, si el documento lo trae. */
+  proyeccion?: string;
   recomendacion: string;
 }
 
 // ── 03 · MAPA DE RIESGO MINERO · PERÚ ───────────────────────────────────
 /** Foco del mapa: pinta un departamento y lo conecta a su caja de detalle. */
 export interface ZonaRiesgoActivo {
-  /** Departamento a pintar en el mapa (clave de REGION_POS / SVG). */
+  /** Departamento que ancla la caja en el mapa (clave de REGION_POS / SVG). */
   region: string;
-  /** Texto de la píldora de encabezado, ej. "La Libertad - Pataz". */
+  /**
+   * Departamentos a pintar. Los focos abarcan más de uno ("JUNÍN–PASCO"), así
+   * que el color se aplica a todos; si falta, se pinta solo `region`.
+   */
+  regiones?: string[];
+  /** Texto de la píldora de encabezado, ej. "La Libertad · Pataz–Quiruvilca". */
   titulo: string;
+  /** Solo define el color; el texto mostrado es `nivelEtiqueta`. */
   prioridad: Priority;
+  /** Nivel LITERAL del documento, ej. "CRÍTICO", "MEDIO-ALTO". */
+  nivelEtiqueta?: string;
   /** Costado del mapa donde se ubica la caja. */
   lado: "left" | "right" | "bottom";
-  cuerpo: TextoSegmento[];
-  /** Amenaza predominante del foco. */
+  /** Explicación del foco, si el documento la trae aparte de las amenazas. */
+  cuerpo?: TextoSegmento[];
+  /** Amenazas del foco, tal como las lista el documento. */
   amenaza?: string;
-  fuente?: FuenteReporte;
+  /** Fuentes de referencia — los focos traen una o dos. */
+  fuentes?: FuenteReporte[];
 }
 
 // ── 01 · RADAR REGIONAL / 04 · RADAR INTERNACIONAL ──────────────────────
@@ -92,11 +90,20 @@ export interface NoticiaReporte {
   fuente: string;
   /** URL literal a la fuente oficial — se abre en pestaña nueva. */
   url?: string;
+  /** Solo define el color; el texto mostrado es `nivelEtiqueta` si existe. */
   prioridad: Priority;
+  /**
+   * Nivel LITERAL del documento, ej. "CRÍTICO", "ALTO", "MEDIO-ALTO". Se
+   * muestra tal cual: la escala editorial incluye niveles intermedios que no
+   * existen en `priorityLabel`, y no deben reescribirse.
+   */
+  nivelEtiqueta?: string;
   /** Región o departamento (radar regional). */
   region?: string;
   /** País (radar internacional). */
   pais?: string;
+  /** Localidad del hecho, ej. "Morropón, Piura" o "British Columbia". */
+  lugar?: string;
   imagen?: string;
   /** Miniatura opcional; si falta, la tira usa `imagen`. */
   thumbnail?: string;
@@ -112,14 +119,24 @@ export interface NoticiaReporte {
   patron?: string;
 }
 
+// ── 06 · EXPERIENCIA K2 ─────────────────────────────────────────────────
+export interface ExperienciaK2 {
+  titulo: string;
+  texto: string;
+}
+
 // ── 07 · METODOLOGÍA Y FUENTES ──────────────────────────────────────────
 export interface MetodologiaReporte {
   fechaCorte: string;
   ventanaTemporal: string;
-  tiposFuente: string[];
-  criterios: string[];
-  /** Aclaración sobre qué es la Lectura K2. */
-  notaLecturaK2: string;
-  /** Aclaración sobre cómo se asignan los niveles de riesgo. */
-  notaNiveles: string;
+  /** Tipo de fuentes utilizadas, en la redacción del documento. */
+  fuentes: string;
+  /** Criterios observados; algunos reportes no los listan. */
+  criterios?: string[];
+  /**
+   * Aclaraciones de cierre (Lectura K2, recomendaciones y niveles). Es una
+   * lista porque cada reporte las agrupa distinto: uno las separa y otros las
+   * resuelven en una sola frase.
+   */
+  notas: string[];
 }

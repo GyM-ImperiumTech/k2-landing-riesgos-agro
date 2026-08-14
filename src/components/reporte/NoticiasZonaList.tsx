@@ -9,14 +9,17 @@ import { MetodologiaFuentes } from "@/components/reporte/MetodologiaFuentes";
 import { SeccionReporte } from "@/components/reporte/SeccionReporte";
 import { ReportHeading } from "@/components/k2/ReportHeading";
 import {
-  noticiasGlobales,
-  alertasPorZona,
+  MAPA_NOTA,
+  MAPA_SUBTITULO,
+  RADAR_INTERNACIONAL_BAJADA,
   lecturaRegionalPorZona,
-  metodologiaReporte,
+  mapaRiesgo,
+  metodologia,
   proyeccionesPorZona,
-  zonasRiesgoActivo,
-  fuenteZonasRiesgoActivo,
-} from "@/data/contenidoReporteMineria";
+  radarInternacional,
+  radarRegionalBajada,
+  radarRegionalPorZona,
+} from "@/data/reporteRiesgoMineria";
 import { ZONA_LABEL } from "@/data/prospectosMineria";
 import type { ZonaMinera } from "@/types/k2";
 
@@ -24,40 +27,37 @@ import type { ZonaMinera } from "@/types/k2";
  * Cuerpo del Reporte de Riesgo Sectorial, en los bloques 01..05 y 07 (el 06,
  * Experiencia K2, lo aporta `PublicReportShell` a través de `K2CtaFooter`).
  *
- * Contenido VARIABLE por zona: radar regional, lectura regional, proyecciones.
- * Contenido COMÚN a las tres: mapa nacional, radar internacional, metodología.
+ * VARÍA por zona: radar regional, lectura regional y proyecciones.
+ * COMÚN a las tres: mapa nacional, radar internacional y metodología.
  */
 export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
-  const lectura = lecturaRegionalPorZona[zona];
-
   return (
     <>
       {/* 01 · RADAR REGIONAL — conserva el carrusel aprobado. */}
       <SeccionReporte id="radar-regional" numero="01" nombre="Radar regional" zona={zona}>
-        <AlertasEstrategicas alertas={alertasPorZona[zona]} zona={zona} />
+        <AlertasEstrategicas
+          alertas={radarRegionalPorZona[zona]}
+          bajada={radarRegionalBajada[zona]}
+          zona={zona}
+        />
       </SeccionReporte>
 
       <div className="cyan-divider" />
 
-      {/* 02 · LECTURA REGIONAL K2 — solo se muestra cuando la zona ya tiene su
-          lectura cargada desde el documento editorial. */}
-      {lectura && (
-        <>
-          <SeccionReporte id="lectura-regional" numero="02" nombre="Lectura regional K2" zona={zona}>
-            <ReportHeading
-              numero="02"
-              lineOne="Lectura Regional K2"
-              subtitulo={`Interpretación consolidada de las señales observadas en la ${ZONA_LABEL[zona]}.`}
-              align="center"
-            />
-            <FullBleed maxWidth={1180}>
-              <LecturaRegional lectura={lectura} />
-            </FullBleed>
-          </SeccionReporte>
+      {/* 02 · LECTURA REGIONAL K2 */}
+      <SeccionReporte id="lectura-regional" numero="02" nombre="Lectura regional K2" zona={zona}>
+        <ReportHeading
+          numero="02"
+          lineOne="Lectura Regional K2"
+          subtitulo={`Interpretación consolidada de las señales observadas en la ${ZONA_LABEL[zona]}.`}
+          align="center"
+        />
+        <FullBleed maxWidth={1180}>
+          <LecturaRegional lectura={lecturaRegionalPorZona[zona]} />
+        </FullBleed>
+      </SeccionReporte>
 
-          <div className="cyan-divider" />
-        </>
-      )}
+      <div className="cyan-divider" />
 
       {/* 03 · MAPA DE RIESGO MINERO · PERÚ — panorama nacional (común). */}
       <SeccionReporte id="mapa-riesgo" numero="03" nombre="Mapa de riesgo minero Perú" zona={zona}>
@@ -65,35 +65,34 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
           numero="03"
           lineOne="Mapa de Riesgo Minero"
           lineTwo="Perú"
-          subtitulo="Principales focos que estamos observando a nivel nacional."
+          subtitulo={MAPA_SUBTITULO}
           align="center"
         />
         <FullBleed maxWidth={1280}>
-          <MapaZonasRiesgo zonas={zonasRiesgoActivo} fuente={fuenteZonasRiesgoActivo} zona={zona} />
+          <MapaZonasRiesgo zonas={mapaRiesgo} fuente={MAPA_NOTA} zona={zona} />
         </FullBleed>
       </SeccionReporte>
 
       <div className="cyan-divider" />
 
-      {/* 04 · RADAR INTERNACIONAL — mismo contenido para las tres zonas. */}
+      {/* 04 · RADAR INTERNACIONAL — común a las tres zonas. */}
       <SeccionReporte id="radar-internacional" numero="04" nombre="Radar internacional" zona={zona}>
         <FullBleed>
           <div className={cn(COLUMNA_HERO, "text-center")}>
             <ReportHeading
               numero="04"
               lineOne="Radar Internacional"
-              subtitulo="3 señales globales relevantes para operaciones mineras"
+              subtitulo={RADAR_INTERNACIONAL_BAJADA}
               align="center"
             />
           </div>
         </FullBleed>
         <FullBleed>
           <NoticiaHeroCarousel
-            noticias={noticiasGlobales}
+            noticias={radarInternacional}
             etiqueta="Radar internacional"
             radar="internacional"
             zona={zona}
-            resaltarPalabraClave
           />
         </FullBleed>
       </SeccionReporte>
@@ -102,31 +101,33 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
 
       {/* 05 · PROYECCIONES Y RECOMENDACIONES — tendencia + recomendación K2. */}
       <SeccionReporte id="proyecciones" numero="05" nombre="Proyecciones y recomendaciones" zona={zona}>
-        <ReportHeading
-          numero="05"
-          lineOne="Proyecciones y"
-          lineTwo="recomendaciones"
-          align="center"
-        />
+        <ReportHeading numero="05" lineOne="Proyecciones y" lineTwo="recomendaciones" align="center" />
         <FullBleed maxWidth={1180}>
           <ProyeccionesRiesgo proyecciones={proyeccionesPorZona[zona]} />
         </FullBleed>
       </SeccionReporte>
 
-      {/* 06 · EXPERIENCIA K2 lo renderiza PublicReportShell tras este bloque. */}
+      {/* 06 · EXPERIENCIA K2 y 07 · METODOLOGÍA los renderiza
+          PublicReportShell después de este bloque, en ese orden. */}
+    </>
+  );
+}
 
-      {/* 07 · METODOLOGÍA Y FUENTES — cierre discreto, cuando esté cargada. */}
-      {metodologiaReporte && (
-        <>
-          <div className="cyan-divider" />
-          <SeccionReporte id="metodologia" numero="07" nombre="Metodología y fuentes" zona={zona}>
-            <ReportHeading numero="07" lineOne="Metodología y fuentes" align="center" />
-            <FullBleed maxWidth={1100}>
-              <MetodologiaFuentes metodologia={metodologiaReporte} />
-            </FullBleed>
-          </SeccionReporte>
-        </>
-      )}
+/**
+ * 07 · METODOLOGÍA Y FUENTES. Vive fuera de `NoticiasZonaList` porque debe
+ * quedar DESPUÉS del bloque 06 (Experiencia K2), que lo aporta el armazón: si
+ * se renderizara junto al resto del cuerpo, el 07 saldría antes del 06.
+ */
+export function SeccionMetodologia({ zona }: { zona: ZonaMinera }) {
+  return (
+    <>
+      <div className="cyan-divider" />
+      <SeccionReporte id="metodologia" numero="07" nombre="Metodología y fuentes" zona={zona}>
+        <ReportHeading numero="07" lineOne="Metodología y fuentes" align="center" />
+        <FullBleed maxWidth={1100}>
+          <MetodologiaFuentes metodologia={metodologia} />
+        </FullBleed>
+      </SeccionReporte>
     </>
   );
 }

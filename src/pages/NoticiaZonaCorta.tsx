@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PublicReportShell } from "@/components/reporte/PublicReportShell";
 import { ReportHeading } from "@/components/k2/ReportHeading";
 import { ZONA_LABEL } from "@/data/prospectosMineria";
-import { noticiasPorZona } from "@/data/contenidoReporteMineria";
+import { radarRegionalPorZona } from "@/data/reporteRiesgoMineria";
 import { priorityLabel } from "@/lib/labels";
 import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import { trackPageView } from "@/lib/analytics";
@@ -39,7 +39,7 @@ export default function NoticiaZonaCorta() {
     );
   }
 
-  const noticia = noticiasPorZona[zonaValida][0];
+  const noticia = radarRegionalPorZona[zonaValida][0];
   const tone = REPORT_SEVERITY[noticia.prioridad];
 
   return (
@@ -56,11 +56,11 @@ export default function NoticiaZonaCorta() {
               className="inline-block rounded px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider"
               style={{ border: `1px solid ${tone.border}`, color: tone.border }}
             >
-              {priorityLabel[noticia.prioridad]}
+              {noticia.nivelEtiqueta ?? priorityLabel[noticia.prioridad]}
             </span>
             <span className="text-xs text-muted-foreground">
-              {new Date(noticia.fecha).toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" })}
-              {noticia.region ? ` · ${noticia.region}` : ""}
+              {/* La fecha viene ya redactada del documento editorial. */}
+              {[noticia.region, noticia.lugar, noticia.fecha].filter(Boolean).join(" · ")}
             </span>
           </div>
 

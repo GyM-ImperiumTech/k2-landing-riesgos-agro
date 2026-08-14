@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
-import { NoticiasZonaList } from "@/components/reporte/NoticiasZonaList";
+import { NoticiasZonaList, SeccionMetodologia } from "@/components/reporte/NoticiasZonaList";
 import { PublicReportShell } from "@/components/reporte/PublicReportShell";
 import { PortadaReporte } from "@/components/reporte/PortadaReporte";
 import { ZONA_LABEL } from "@/data/prospectosMineria";
@@ -55,6 +55,8 @@ export default function NoticiasZona() {
           ambito={`Minería · ${ZONA_LABEL[zonaValida]}`}
         />
       }
+      // El bloque 07 va después del 06, que lo aporta el armazón.
+      cierre={<SeccionMetodologia zona={zonaValida} />}
     >
       <NoticiasZonaList zona={zonaValida} />
     </PublicReportShell>

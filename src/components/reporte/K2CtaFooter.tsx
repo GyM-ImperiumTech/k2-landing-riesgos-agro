@@ -3,6 +3,7 @@ import { FullBleed, COLUMNA_HERO } from "@/components/reporte/FullBleed";
 import { SomosK2Hero } from "@/components/reporte/SomosK2Hero";
 import { ReportCertifications } from "@/components/reporte/ReportBrandFooter";
 import { SeccionReporte } from "@/components/reporte/SeccionReporte";
+import { experienciaK2 } from "@/data/reporteRiesgoMineria";
 import { EVENTOS, track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ export function K2CtaFooter({ zona }: { zona?: string }) {
       {/* Sin encabezado propio: el "+10 Años resguardando la continuidad
           operativa" del slide ya hace de título de la sección. */}
       <FullBleed>
-        <SomosK2Hero />
+        <SomosK2Hero titulo={experienciaK2.titulo} texto={experienciaK2.texto} />
       </FullBleed>
 
       {/* Certificaciones a todo el ancho de la pantalla, con márgenes laterales. */}

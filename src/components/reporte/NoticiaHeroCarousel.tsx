@@ -7,9 +7,8 @@ import { priorityLabel } from "@/lib/labels";
 import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import type { NoticiaReporte } from "@/types/k2";
 
-function fmtFecha(fecha: string) {
-  return new Date(fecha).toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" });
-}
+// Las fechas llegan ya redactadas desde el documento editorial ("2 de julio de
+// 2026"), así que se muestran literales: no se reformatean.
 
 // Destaca la palabra/frase clave del titular. Va en blanco (no en cian) porque
 // el titular ya esta pintado con el color de su nivel de riesgo y un tercer
@@ -161,11 +160,13 @@ export function NoticiaHeroCarousel({
               className="inline-block rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
               style={{ border: `1px solid ${tone.border}`, color: tone.border }}
             >
-              {priorityLabel[n.prioridad]}
+              {/* Nivel LITERAL del documento (incluye variantes como
+                  "MEDIO-ALTO" que no existen en priorityLabel). */}
+              {n.nivelEtiqueta ?? priorityLabel[n.prioridad]}
             </span>
             {/* Región para el radar regional, país para el internacional. */}
             <span className="text-xs text-white/70">
-              {fmtFecha(n.fecha)}{n.region ? ` · ${n.region}` : n.pais ? ` · ${n.pais}` : ""}
+              {[n.region ?? n.pais, n.lugar, n.fecha].filter(Boolean).join(" · ")}
             </span>
           </div>
 

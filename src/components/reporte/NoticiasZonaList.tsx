@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { MapaZonasRiesgo } from "@/components/reporte/MapaZonasRiesgo";
-import { NoticiaMundialCard } from "@/components/reporte/NoticiaZonaCard";
+import { NoticiaHeroCarousel } from "@/components/reporte/NoticiaHeroCarousel";
 import { PanoramaRiesgo } from "@/components/reporte/PanoramaRiesgo";
 import { AlertasEstrategicas } from "@/components/reporte/AlertasEstrategicas";
 import { ReportHeading } from "@/components/k2/ReportHeading";
@@ -58,9 +58,11 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
         <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" />
         <p className="mt-2 text-xs text-muted-foreground">Noticias internacionales con posible impacto en el sector minero.</p>
         <FullBleed maxWidth={1100}>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {noticiasGlobales.map((n, i) => <NoticiaMundialCard key={i} noticia={n} />)}
-          </div>
+          <NoticiaHeroCarousel
+            noticias={noticiasGlobales}
+            etiqueta="Noticias internacionales"
+            resaltarPalabraClave
+          />
         </FullBleed>
       </section>
 

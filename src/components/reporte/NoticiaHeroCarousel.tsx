@@ -1,0 +1,210 @@
+import { useCallback, useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { priorityLabel } from "@/lib/labels";
+import { REPORT_SEVERITY } from "@/lib/reportSeverity";
+import type { NoticiaReporte } from "@/types/k2";
+
+function fmtFecha(fecha: string) {
+  return new Date(fecha).toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" });
+}
+
+// Envuelve la palabra/frase clave del titular en un <span> de acento. Sin
+// coincidencia, devuelve el texto tal cual.
+function tituloConResaltado(titulo: string, palabraClave?: string) {
+  if (!palabraClave) return titulo;
+  const i = titulo.toLowerCase().indexOf(palabraClave.toLowerCase());
+  if (i === -1) return titulo;
+  return (
+    <>
+      {titulo.slice(0, i)}
+      <span className="text-accent">{titulo.slice(i, i + palabraClave.length)}</span>
+      {titulo.slice(i + palabraClave.length)}
+    </>
+  );
+}
+
+function usaMenosMovimiento() {
+  const [menos, setMenos] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setMenos(mq.matches);
+    const on = (e: MediaQueryListEvent) => setMenos(e.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return menos;
+}
+
+/**
+ * Hero rotativo de noticias: la foto de la noticia activa ocupa todo el
+ * cuadro y hace crossfade al cambiar, con el detalle completo visible en el
+ * propio slide — ya no hace falta abrir un popup para leerlo. La tira de
+ * miniaturas permite saltar a cualquier noticia y marca cuál está activa.
+ */
+export function NoticiaHeroCarousel({
+  noticias,
+  intervaloMs = 9000,
+  resaltarPalabraClave = false,
+  etiqueta,
+}: {
+  noticias: NoticiaReporte[];
+  intervaloMs?: number;
+  resaltarPalabraClave?: boolean;
+  /** Nombre accesible del carrusel, ej. "Alertas estratégicas del entorno". */
+  etiqueta: string;
+}) {
+  const [activo, setActivo] = useState(0);
+  const [pausado, setPausado] = useState(false);
+  const menosMovimiento = usaMenosMovimiento();
+  const total = noticias.length;
+
+  const ir = useCallback((i: number) => setActivo(((i % total) + total) % total), [total]);
+
+  // Auto-avance: el timeout se recrea con cada slide, así el tiempo de
+  // lectura arranca de cero en cada cambio (incluso si fue manual).
+  useEffect(() => {
+    if (pausado || menosMovimiento || total < 2) return;
+    const id = window.setTimeout(() => setActivo((i) => (i + 1) % total), intervaloMs);
+    return () => window.clearTimeout(id);
+  }, [activo, pausado, menosMovimiento, total, intervaloMs]);
+
+  if (total === 0) return null;
+
+  const n = noticias[activo];
+  const tone = REPORT_SEVERITY[n.prioridad];
+
+  return (
+    <div
+      role="group"
+      aria-roledescription="carrusel"
+      aria-label={etiqueta}
+      className="relative overflow-hidden rounded-lg border border-border/40 bg-black"
+      onMouseEnter={() => setPausado(true)}
+      onMouseLeave={() => setPausado(false)}
+      onFocusCapture={() => setPausado(true)}
+      onBlurCapture={() => setPausado(false)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); ir(activo + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); ir(activo - 1); }
+      }}
+    >
+      {/* Capas de fondo: una por noticia, sólo la activa a opacidad 1 — el
+          navegador interpola la opacidad y produce el crossfade. */}
+      {noticias.map((it, i) => (
+        it.imagen ? (
+          <img
+            key={i}
+            src={it.imagen}
+            alt=""
+            aria-hidden={i !== activo}
+            loading={i === 0 ? "eager" : "lazy"}
+            className={cn(
+              "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none",
+              i === activo ? "opacity-100" : "opacity-0",
+            )}
+          />
+        ) : null
+      ))}
+
+      {/* Tinte del color de criticidad + degradado oscuro para legibilidad. */}
+      <div
+        className="absolute inset-0 transition-colors duration-700 motion-reduce:transition-none"
+        style={{ background: `linear-gradient(120deg, ${tone.border}33, transparent 65%)` }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/35 md:bg-gradient-to-r md:from-black md:via-black/85 md:to-black/20" />
+
+      <div className="relative grid gap-6 p-5 sm:p-7 md:min-h-[520px] md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8 md:p-10">
+        {/* Panel de texto: el detalle completo va aquí, no en un popup. */}
+        <div key={activo} className="max-w-xl animate-in fade-in duration-500 motion-reduce:animate-none">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span
+              className="inline-block rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+              style={{ border: `1px solid ${tone.border}`, color: tone.border }}
+            >
+              {priorityLabel[n.prioridad]}
+            </span>
+            <span className="text-xs text-white/70">
+              {fmtFecha(n.fecha)}{n.region ? ` · ${n.region}` : ""}
+            </span>
+          </div>
+
+          <h3 className="mt-3 text-2xl font-extrabold uppercase leading-[1.1] text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.7)] sm:text-3xl md:text-4xl">
+            {resaltarPalabraClave ? tituloConResaltado(n.titulo, n.palabraClave) : n.titulo}
+          </h3>
+
+          <p className="mt-3.5 text-sm leading-relaxed text-white/95 sm:text-base">{n.resumen}</p>
+          {n.detalle && <p className="mt-2.5 text-sm leading-relaxed text-white/75">{n.detalle}</p>}
+          <p className="mt-4 text-xs text-white/55">Fuente: {n.fuente}</p>
+        </div>
+
+        {/* Tira de miniaturas — hace de selector y de indicador de posición. */}
+        <div className="flex items-center gap-3 md:flex-col md:items-stretch">
+          <button
+            type="button"
+            aria-label="Noticia anterior"
+            onClick={() => ir(activo - 1)}
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/15 md:inline-flex md:self-center"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          <div className="-mx-1 flex flex-1 gap-2.5 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-none md:overflow-visible md:px-0 md:pb-0">
+            {noticias.map((it, i) => {
+              const t = REPORT_SEVERITY[it.prioridad];
+              const esActivo = i === activo;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => ir(i)}
+                  aria-current={esActivo}
+                  aria-label={`Ver: ${it.titulo}`}
+                  className={cn(
+                    "group relative aspect-[3/4] w-[74px] shrink-0 overflow-hidden rounded-md transition-all duration-300 sm:w-[86px] md:w-[104px]",
+                    esActivo
+                      ? "ring-2 ring-white md:scale-105"
+                      : "opacity-60 hover:opacity-100 focus-visible:opacity-100",
+                  )}
+                  style={esActivo ? { boxShadow: `0 0 0 4px ${t.border}55` } : undefined}
+                >
+                  {it.imagen && (
+                    <img src={it.imagen} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                  )}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                  <span className="absolute inset-x-1 bottom-1 line-clamp-3 text-left text-[9px] font-semibold leading-tight text-white md:text-[10px]">
+                    {it.region ?? it.fuente}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            aria-label="Noticia siguiente"
+            onClick={() => ir(activo + 1)}
+            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/15 md:inline-flex md:self-center"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Progreso del auto-avance: se reinicia en cada slide vía `key`. */}
+      {total > 1 && (
+        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15">
+          <div
+            key={`${activo}-${pausado}`}
+            className={cn("h-full", !pausado && !menosMovimiento && "k2-progress")}
+            style={{
+              background: tone.border,
+              animationDuration: `${intervaloMs}ms`,
+              transform: pausado || menosMovimiento ? undefined : "scaleX(0)",
+            }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}

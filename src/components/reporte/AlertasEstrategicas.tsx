@@ -1,4 +1,4 @@
-import { NoticiaZonaCard } from "@/components/reporte/NoticiaZonaCard";
+import { NoticiaHeroCarousel } from "@/components/reporte/NoticiaHeroCarousel";
 import type { NoticiaReporte } from "@/types/k2";
 
 // Banda de título roja con sirena, como en la plantilla oficial.
@@ -22,8 +22,9 @@ function SirenaIcon() {
   );
 }
 
-// "Alertas estratégicas del entorno" — 4 noticias clave del mes en una sola
-// fila; cada tarjeta abre el popup con el detalle al hacer clic.
+// "Alertas estratégicas del entorno" — las noticias clave del mes en un hero
+// rotativo: la foto de la alerta activa ocupa todo el cuadro y su detalle
+// completo se lee en el propio slide, sin popup.
 export function AlertasEstrategicas({ alertas }: { alertas: NoticiaReporte[] }) {
   return (
     <section className="k2-fade-up">
@@ -34,8 +35,8 @@ export function AlertasEstrategicas({ alertas }: { alertas: NoticiaReporte[] }) 
         </h2>
       </div>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {alertas.map((n, i) => <NoticiaZonaCard key={i} noticia={n} />)}
+      <div className="mt-5">
+        <NoticiaHeroCarousel noticias={alertas} etiqueta="Alertas estratégicas del entorno" />
       </div>
     </section>
   );

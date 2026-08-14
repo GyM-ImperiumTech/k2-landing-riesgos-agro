@@ -221,3 +221,19 @@
   .k2-landing .k2-cta-zoom { animation: none; }
 }
 
+/* Barra de progreso del auto-avance del carrusel de noticias. La duración se
+   inyecta inline (animation-duration) desde el componente. */
+@keyframes k2-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.k2-landing .k2-progress {
+  transform-origin: left;
+  animation-name: k2-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k2-landing .k2-progress { animation: none; transform: scaleX(1); }
+}
+

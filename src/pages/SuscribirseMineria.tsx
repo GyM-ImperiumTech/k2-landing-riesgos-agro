@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -63,7 +62,9 @@ export default function SuscribirseMineria() {
               Vas a empezar a recibir en <strong>{email}</strong> el reporte de riesgo de la{" "}
               <strong>{ZONA_LABEL[zonaAsignada]}</strong>, correspondiente a la ubicación de tu operación minera.
             </p>
-            <Link to="/login" className="text-sm text-primary underline block">Volver al inicio</Link>
+            <a href="https://www.k2.com.pe" target="_blank" rel="noreferrer" className="text-sm text-primary underline block">
+              Conocer más de K2
+            </a>
           </CardContent>
         </Card>
       </div>

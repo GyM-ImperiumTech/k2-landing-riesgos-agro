@@ -1,15 +1,24 @@
 # K2 Insight Hub
 
-Plataforma de monitoreo/inteligencia de riesgo para K2 Seguridad y Resguardo. React + Vite + TypeScript + shadcn/ui + Tailwind, con Zustand (persistido en localStorage) como store de estado y Supabase (Lovable Cloud) como backend real de datos e ingesta de noticias.
+Conjunto de **landings públicas independientes** para la campaña de reportes de riesgo minero de K2 Seguridad y Resguardo — no es un dashboard interno (ese enfoque se abandonó, ver log del 2026-08-14). React + Vite + TypeScript + shadcn/ui + Tailwind. Supabase solo se usa para el formulario de suscripción (`subscribers`) — no hay login ni auth en la app.
 
-- `npm run dev` — servidor de desarrollo (Vite).
+- `npm run dev -- --port <puerto>` — servidor de desarrollo (Vite).
 - `npm run build` — build de producción.
-- `src/pages` — páginas/rutas de la app (definidas en `src/App.tsx`).
-- `src/store/k2Store.ts` — estado global (Zustand).
-- `src/types/k2.ts` — tipos de dominio.
-- `supabase/` — migraciones y funciones edge (ingesta, clasificación, generación de entregables).
+- `src/pages` — cada landing (rutas definidas en `src/App.tsx`).
+- `src/types/k2.ts` — tipos de dominio (mínimo: `Priority`, `ZonaMinera`, `NoticiaReporte`).
 
-Rutas públicas (sin layout/login): `/login`, `/restablecer-password`, `/suscribirse`, `/suscribirse-mineria`, `/reporte/:prospectoId`, `/reporte/zona/:zona`, `/reporte/noticia/:zona`, `/reporte/casos-exito/:zona`.
+## Modelo de negocio: secuencia de 4 correos por gerente de operaciones
+
+Cada landing es una pieza independiente de una secuencia de correos personalizados a gerentes de operaciones mineras (norte/centro/sur). El objetivo es generar valor y posicionar la marca K2 poco a poco — no es un portal de navegación libre, se llega por el enlace del correo correspondiente.
+
+1. **Correo 1 — primer acercamiento**: `/reporte/zona/:zona` (reporte de riesgo completo, 5 secciones).
+2. **Correo 2 — refuerzo, ~1 semana después**: `/reporte/noticia/:zona` (una sola noticia destacada).
+3. **Correo 3 — casos de éxito**: `/reporte/casos-exito/:zona`.
+4. **Correo 4 — suscripción al boletín**: `/suscribirse-mineria` (formulario, guarda en Supabase `subscribers`).
+
+`zona` es `norte` | `centro` | `sur`. Por ahora las noticias/imágenes de cada landing las cura el analista a mano en `src/data/contenidoReporteMineria.ts` / `src/data/casosExitoMineria.ts` — la automatización de ingesta de noticias queda para más adelante.
+
+Cada landing debe funcionar bien en desktop/tablet/mobile — se van a seguir puliendo una por una. Medición: `src/lib/analytics.ts` ya tiene el hook de GA4 listo pero **desactivado** (`GA_ENABLED = false`) — cuando el usuario dé el Measurement ID, se activa ahí mismo, una landing a la vez.
 
 <!-- vulcano:log -->
 - 2026-08-11 — Se creó la landing pública `/reporte/:prospectoId` de prospección minera (10 empresas, zonas norte/centro/sur) con noticias de zona, mapa de riesgo nacional, noticias globales, análisis y recomendaciones; se dejó preparado (sin activar) el bloque de Google Analytics (archivos clave: src/pages/ReporteProspecto.tsx, src/data/prospectosMineria.ts, src/data/contenidoReporteMineria.ts, src/lib/analytics.ts, src/types/k2.ts, src/App.tsx)
@@ -27,4 +36,5 @@ Rutas públicas (sin layout/login): `/login`, `/restablecer-password`, `/suscrib
 - 2026-08-13 — Se agregó `NoticiaReporte.detalle` (contenido ampliado, distinto del resumen) a las 15 noticias del reporte; el popup "Ver más" ahora muestra resumen + detalle en vez de repetir el mismo texto de la tarjeta. Se rehizo la distribución del mapa nacional: la leyenda pasó de 5 a 4 niveles (se quitó "sin participación" como nivel formal), se agrandaron los tamaños de fuente de las cajas de callout y la leyenda, y las 6 cajas ahora se reparten por zona de origen alrededor de los 4 lados del mapa (norte arriba, sur abajo, centro a los costados, con líneas guía en ángulo recto adaptadas a cada lado) en vez de amontonarse solo a izquierda/derecha (archivos clave: src/components/reporte/NoticiaZonaCard.tsx, src/components/k2/SimpleMap.tsx, src/components/reporte/NoticiasZonaList.tsx, src/data/contenidoReporteMineria.ts, src/types/k2.ts).
 - 2026-08-13 — El mapa nacional seguía viéndose con demasiado espacio muerto entre las cajas de callout y la silueta, y el texto lucía chico en pantalla pese al aumento previo de fuente. Se recalcularon los márgenes del lienzo en función del tamaño real de la caja (antes eran valores sueltos mayores a lo necesario), acortando las líneas guía, y se amplió el ancho máximo de renderizado del mapa de 980px a 1440px — la fuente del propio SVG no cambió, pero al mostrarse más grande en pantalla el texto se lee notablemente más grande (archivos clave: src/components/k2/SimpleMap.tsx, src/components/reporte/NoticiasZonaList.tsx).
 - 2026-08-13 — El usuario seguía viendo el mismo problema tras el ajuste anterior; se investigó a fondo y aparecieron 2 causas raíz reales: (1) las cajas/leyenda vivían dentro del mismo `<svg>` que la silueta (vía foreignObject), así que su texto escalaba junto con todo el lienzo — en cualquier ancho de pantalla razonable eso lo hacía verse chico sin importar cuántas unidades de fuente se usaran; (2) el viewBox del mapa era el cuadrado completo 0–1200, pero el Perú real es angosto y alargado (bbox real ~800×1090), dejando enormes esquinas negras vacías. Se reescribió el modo infografía de `SimpleMap`: cajas y leyenda ahora son HTML real en un CSS grid (texto en tamaños Tailwind fijos, no atados a ninguna escala de SVG), el mapa usa un viewBox recortado al bbox real de la silueta, y las líneas guía se recalculan con `getBoundingClientRect()` + `ResizeObserver` sobre el pin y la caja reales (ocultas en mobile, donde el layout se apila en una sola columna) (archivo clave: src/components/k2/SimpleMap.tsx).
+- 2026-08-14 — **Cambio de enfoque del proyecto**: se abandonó la idea de dashboard interno (nunca se usó Lovable ni conexiones externas para eso) y la app pasó a ser exclusivamente el conjunto de landings públicas de la campaña de correos a gerentes mineros (ver sección nueva arriba). Se eliminó todo lo que era dashboard/login/auth: páginas `Login`, `RestablecerPassword`, `Inicio`, `Noticias`, `ReporteEditor`, `ReporteDetalle`, `Fuentes`, `Plantillas`, `Configuracion`, `Index`; layout `AppLayout` y su `SidebarNav`/`TestModeBanner`; store `k2Store` (Zustand) y su seed (`data/seed.ts`); componentes ya huérfanos de esa reconstrucción (`PriorityBadge`, `StatusBadge`, `NoticiaCard`, `DashedStat`, `NoticiaTable`, `ThreatTypes`) y libs solo usadas por el editor (`segmentation.ts`, `deliverableTemplates.ts`). También se eliminaron 2 landings que no encajaban en las 4 del flujo de correos (decisión del usuario): `/suscribirse` (formulario genérico multi-sector, no específico de minería) y `/reporte/:prospectoId` (reporte personalizado por empresa prospecto, redundante con `/reporte/zona/:zona`). `src/types/k2.ts` quedó reducido a `Priority`/`ZonaMinera`/`NoticiaReporte` (lo único que las 4 landings realmente usan); `src/lib/labels.ts` quedó solo con `priorityLabel`. `src/App.tsx` ahora solo tiene las 4 rutas públicas + `NotFound`; `/` redirige a `/reporte/zona/norte`. Bundle de producción bajó de ~1.47MB a ~941KB tras la limpieza. Sin login, no hay build ni ruta que requiera autenticación (archivos clave: src/App.tsx, src/types/k2.ts, src/lib/labels.ts, src/data/prospectosMineria.ts, src/pages/SuscribirseMineria.tsx).
 <!-- /vulcano:log -->

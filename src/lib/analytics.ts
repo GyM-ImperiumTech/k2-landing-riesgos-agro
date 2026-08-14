@@ -93,9 +93,16 @@ export function track(evento: string, params: Params = {}) {
 
 /** Visita al reporte. `zona` permite separar norte/centro/sur en los informes. */
 export function trackVistaReporte(zona: string, path: string) {
-  track(EVENTOS.verReporte, { zona, page_path: path, page_title: document.title });
+  // `page_location` va con la URL COMPLETA a propósito: es de ahí de donde GA4
+  // lee los `utm_*` de las campañas de correo. `page_path` viene del router y
+  // no incluye la query, así que enviando solo eso la atribución quedaba a
+  // merced del valor por defecto (y se pierde si alguien lo sobrescribe desde
+  // GTM). Los reportes por zona siguen usando `page_path`, que es estable.
+  const url = typeof window !== "undefined" ? window.location.href : path;
+  const comunes = { page_path: path, page_location: url, page_title: document.title };
+  track(EVENTOS.verReporte, { zona, ...comunes });
   if (GA4_ID && window.gtag) {
-    window.gtag("event", "page_view", { page_path: path, page_title: document.title });
+    window.gtag("event", "page_view", comunes);
   }
 }
 

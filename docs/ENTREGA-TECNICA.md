@@ -83,8 +83,24 @@ Las secciones (`seccion`) son: `radar-regional`, `lectura-regional`,
 `metodologia`. Con `reporte_seccion_view` se puede medir hasta dónde llegó cada
 gerente, que es el dato que interesa del envío por correo.
 
-Para medir por destinatario, añadir un parámetro al enlace del correo
-(`?utm_source=...&utm_campaign=...`); GA4 los recoge solo.
+### UTMs para los envíos por correo
+
+Los `utm_*` van en el enlace del correo, tal cual:
+
+```
+https://reportes.k2.com.pe/reporte/zona/norte?utm_source=correo&utm_medium=email&utm_campaign=reporte-agosto-2026&utm_content=norte
+```
+
+Dos cosas que conviene saber de esta landing en concreto:
+
+- Es una SPA y la vista de página se envía **a mano** (`send_page_view: false`).
+  El evento `page_view` incluye `page_location` con la URL completa, que es de
+  donde GA4 lee los `utm_*`; y `page_path` sin la query, que es lo que conviene
+  agrupar en los informes por zona. No hace falta configurar nada extra.
+- La ruta ya identifica la zona, así que `utm_content` por zona es redundante
+  salvo que se quiera comparar campañas entre sí. Para distinguir destinatarios
+  concretos, lo más limpio es `utm_term` o un parámetro propio; evitar meter
+  datos personales en la URL.
 
 ## 5. Poner el dominio de K2
 

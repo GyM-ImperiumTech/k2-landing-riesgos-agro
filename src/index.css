@@ -221,6 +221,20 @@
   .k2-landing .k2-cta-zoom { animation: none; }
 }
 
+/* CTA "Conocer más de K2": halo que late para invitar al clic, sin mover el
+   botón de sitio (solo box-shadow, así no reflowea nada). */
+@keyframes k2-cta-latido {
+  0%   { box-shadow: 0 0 0 0 hsl(var(--accent) / 0.55); }
+  70%  { box-shadow: 0 0 0 14px hsl(var(--accent) / 0); }
+  100% { box-shadow: 0 0 0 0 hsl(var(--accent) / 0); }
+}
+.k2-landing .k2-cta-latido {
+  animation: k2-cta-latido 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .k2-landing .k2-cta-latido { animation: none; }
+}
+
 /* Barra de progreso del auto-avance del carrusel de noticias. La duración se
    inyecta inline (animation-duration) desde el componente. */
 @keyframes k2-progress {

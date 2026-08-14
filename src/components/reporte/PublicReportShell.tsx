@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CornerBrackets } from "@/components/k2/CornerBrackets";
 import { K2CtaFooter } from "@/components/reporte/K2CtaFooter";
+import { ReportEmergencyNumbers } from "@/components/reporte/ReportBrandFooter";
 import k2LogoAsset from "@/assets/k2-logo.png.asset.json";
 import reporteBg from "@/assets/reporte-bg.jpg";
 
@@ -57,11 +58,18 @@ export function PublicReportShell({
         <div className="cyan-divider" />
 
         <K2CtaFooter />
-
-        <div className="pt-2 text-center text-xs text-muted-foreground border-t border-border/60">
-          <p className="pt-4">Elaborado por el equipo de inteligencia de K2 Seguridad y Resguardo.</p>
-        </div>
       </main>
+
+      {/* Footer: los números de emergencia cierran la página, a todo el ancho. */}
+      <footer className="relative mt-10">
+        <div className="cyan-divider" />
+        <div className="px-4 py-8 md:px-8">
+          <ReportEmergencyNumbers />
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            Elaborado por el equipo de inteligencia de K2 Seguridad y Resguardo.
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -23,6 +23,19 @@ export interface PanoramaRiesgoZona {
   };
 }
 
+// Fila de la seccion "Proyecciones y recomendaciones": a la izquierda la
+// proyeccion (con su nivel de alerta y probabilidad) y a la derecha la
+// recomendacion que le corresponde.
+export interface ProyeccionRiesgo {
+  /** Ambito de la proyeccion, ej. "Corredor Minero Sur". */
+  ambito: string;
+  prioridad: Priority;
+  /** Probabilidad estimada de ocurrencia, en porcentaje (0-100). */
+  probabilidad: number;
+  proyeccion: string;
+  recomendacion: string;
+}
+
 // Callout del mapa "Zonas de Riesgo Activo": pinta un departamento con su
 // color de criticidad y lo conecta a una caja con el detalle del caso.
 export interface ZonaRiesgoActivo {

@@ -1,4 +1,4 @@
-import type { NoticiaReporte, PanoramaRiesgoZona, ZonaMinera, ZonaRiesgoActivo } from "@/types/k2";
+import type { NoticiaReporte, PanoramaRiesgoZona, ProyeccionRiesgo, ZonaMinera, ZonaRiesgoActivo } from "@/types/k2";
 import norte1 from "@/assets/noticias/norte-1.jpg";
 import norte2 from "@/assets/noticias/norte-2.jpg";
 import norte3 from "@/assets/noticias/norte-3.jpg";
@@ -475,17 +475,78 @@ export const zonasRiesgoActivo: ZonaRiesgoActivo[] = [
 
 export const fuenteZonasRiesgoActivo = "PCM Willaqniki, Defensoría del Pueblo, LaRepublica.pe — Junio–Julio 2026";
 
-export const analisisPorZona: Record<ZonaMinera, string> = {
-  norte: "La conflictividad social en el corredor norte se mantiene en un nivel moderado, concentrada en demandas ambientales y de fiscalización hídrica. No se proyectan bloqueos prolongados en las próximas semanas, pero la fiscalización reforzada en La Libertad y los incidentes de robo de combustible en Piura sugieren mantener vigilancia sobre la cadena logística terrestre.",
-  centro: "El foco de riesgo en la zona centro está en el transporte de carga: la amenaza de bloqueo en Junín y la nueva ordenanza en Lima pueden generar sobrecostos y demoras si no se anticipan rutas alternas. El evento sísmico en Áncash es de baja severidad, pero conviene monitorear su evolución.",
-  sur: "La zona sur concentra el nivel de riesgo más alto del país por la persistencia de tensiones sociales heredadas de julio en Puno y las demandas hídricas en Arequipa. Se proyecta que estas tensiones puedan escalar hacia movilizaciones puntuales en las próximas semanas, en paralelo a un entorno de mayor inseguridad vial en Cusco.",
+// ============================================================
+// "Proyecciones y recomendaciones": cada proyeccion lleva su nivel de alerta,
+// su probabilidad estimada y la recomendacion que le corresponde.
+// ============================================================
+export const proyeccionesPorZona: Record<ZonaMinera, ProyeccionRiesgo[]> = {
+  norte: [
+    {
+      ambito: "Pataz (La Libertad)",
+      prioridad: "P1",
+      probabilidad: 85,
+      proyeccion: "Continuidad de los ataques de minería ilegal organizada contra instalaciones y personal, con riesgo de escalamiento pese al estado de emergencia prorrogado.",
+      recomendacion: "Reforzar el perímetro y el control de accesos con equipos de reacción, y coordinar de forma permanente con la PNP y el Ministerio Público de la jurisdicción.",
+    },
+    {
+      ambito: "Cajamarca (corredor minero)",
+      prioridad: "P2",
+      probabilidad: 70,
+      proyeccion: "Paro preventivo de 48 horas con bloqueos parciales en accesos secundarios si no se concreta la mesa de diálogo antes del fin de semana.",
+      recomendacion: "Activar el protocolo de rutas alternas y adelantar el abastecimiento de insumos críticos; mantener un canal directo con los dirigentes del comité de lucha.",
+    },
+    {
+      ambito: "Piura (vías de acceso)",
+      prioridad: "P3",
+      probabilidad: 55,
+      proyeccion: "Persistencia del robo de combustible en el tramo de menor visibilidad, pese al refuerzo de patrullajes nocturnos de la Policía.",
+      recomendacion: "Instalar GPS con alerta de desvío y candados de seguridad en tanques, y evaluar convoyes escoltados para el transporte de combustible.",
+    },
+  ],
+  centro: [
+    {
+      ambito: "Junín (vía nacional)",
+      prioridad: "P2",
+      probabilidad: 75,
+      proyeccion: "Bloqueo del único acceso terrestre a la operación por el conflicto de peaje con el gremio de transportistas de carga pesada.",
+      recomendacion: "Constituir stock de seguridad de insumos críticos antes de la fecha anunciada y participar en la mesa de trabajo con la concesionaria vial.",
+    },
+    {
+      ambito: "Pasco (fuente de agua)",
+      prioridad: "P2",
+      probabilidad: 65,
+      proyeccion: "Escalamiento a medidas de fuerza si la autoridad ambiental no interviene en el reclamo por la presunta afectación de la quebrada.",
+      recomendacion: "Documentar el estado actual de los puntos de monitoreo ambiental y proponer un monitoreo participativo del agua con la comunidad.",
+    },
+    {
+      ambito: "Lima (corredor logístico)",
+      prioridad: "P3",
+      probabilidad: 60,
+      proyeccion: "Demoras en la cadena logística hacia el puerto por la restricción municipal al tránsito diurno de carga pesada.",
+      recomendacion: "Reprogramar las ventanas de despacho al horario permitido y actualizar los contratos de transporte antes del fin del plazo de adecuación.",
+    },
+  ],
+  sur: [
+    {
+      ambito: "Corredor Vial Sur (Puno)",
+      prioridad: "P1",
+      probabilidad: 80,
+      proyeccion: "Nuevas movilizaciones y bloqueos en el corredor, arrastradas por los compromisos de inversión social que quedaron pendientes tras las protestas de julio.",
+      recomendacion: "Mantener actualizado el mapeo de actores sociales y definir puntos de repliegue seguro para las unidades en tránsito por el corredor.",
+    },
+    {
+      ambito: "Arequipa (valle agrícola)",
+      prioridad: "P2",
+      probabilidad: 65,
+      proyeccion: "Tensión creciente con el comité de regantes por la disponibilidad de agua al inicio de la campaña de siembra, en un año de menor precipitación.",
+      recomendacion: "Anticipar la participación en la mesa técnica de la autoridad de aguas y transparentar los volúmenes de uso autorizados de la operación.",
+    },
+    {
+      ambito: "Cusco (transporte de insumos)",
+      prioridad: "P3",
+      probabilidad: 50,
+      proyeccion: "Asaltos a unidades de carga en los tramos sin cobertura de telefonía móvil, mientras se completa el despliegue de puntos de control de la PNP.",
+      recomendacion: "Evaluar escolta para insumos de alto valor y equipar las unidades con comunicación satelital en los tramos sin señal.",
+    },
+  ],
 };
-
-export const recomendacionesSeguridad: string[] = [
-  "Mantener actualizado el mapeo de actores sociales y canales de diálogo con comunidades del entorno de la operación.",
-  "Revisar y diversificar rutas logísticas alternas ante posibles bloqueos o restricciones de tránsito.",
-  "Reforzar protocolos de seguridad para el transporte de combustible e insumos en tramos identificados como de mayor incidencia delictiva.",
-  "Coordinar con la autoridad policial local la vigilancia de tramos críticos, especialmente en zonas con antecedentes recientes de asaltos.",
-  "Revisar controles de ciberseguridad en sistemas de control industrial (OT), dado el incremento regional de intentos de intrusión.",
-  "Actualizar los planes de contingencia ante eventos naturales (sismos, lluvias) en las regiones donde se reportan alertas.",
-];

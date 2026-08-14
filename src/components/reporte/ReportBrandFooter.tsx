@@ -58,5 +58,14 @@ export function ReportEmergencyNumbers() {
 }
 
 export function SomosParteGrupoHng({ className }: { className?: string }) {
-  return <img src={somosParteGrupoHng} alt="Somos parte del Grupo HNG" className={className ?? "h-9 w-auto opacity-90"} />;
+  // El PNG viene con el fondo negro quemado dentro (0 píxeles transparentes),
+  // así que sobre una foto se veía como un rectángulo negro flotando.
+  // `mix-blend-screen` hace que el negro no aporte nada y solo se vea el sello.
+  return (
+    <img
+      src={somosParteGrupoHng}
+      alt="Somos parte del Grupo HNG"
+      className={`mix-blend-screen ${className ?? "h-9 w-auto"}`}
+    />
+  );
 }

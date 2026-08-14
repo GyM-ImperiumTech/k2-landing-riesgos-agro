@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react";
-import { ReportHeading } from "@/components/k2/ReportHeading";
 import { FullBleed, COLUMNA_HERO } from "@/components/reporte/FullBleed";
 import { SomosK2Hero } from "@/components/reporte/SomosK2Hero";
 import { ReportCertifications } from "@/components/reporte/ReportBrandFooter";
@@ -18,12 +17,8 @@ const K2_WEBSITE_URL = "https://www.k2.com.pe";
 export function K2CtaFooter() {
   return (
     <section className="k2-fade-up">
-      <ReportHeading
-        lineOne="Somos K2"
-        lineTwo="Especialistas en seguridad para entornos críticos"
-        align="center"
-      />
-
+      {/* Sin encabezado propio: el "+10 Años resguardando la continuidad
+          operativa" del slide ya hace de título de la sección. */}
       <FullBleed>
         <SomosK2Hero />
       </FullBleed>

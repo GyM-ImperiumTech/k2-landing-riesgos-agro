@@ -277,16 +277,22 @@ export const lecturaRegionalPorZona: Record<ZonaMinera, LecturaRegionalK2> = {
       {
         titulo: "Mayor exposición relacionada con explosivos",
         explicacion:
+          "Las intervenciones en Piura y La Libertad involucran volúmenes significativos de explosivos. Trazabilidad, almacenamiento y transporte siguen siendo variables relevantes del riesgo patrimonial.",
+        explicacionOriginal:
           "Las intervenciones recientes en Piura y La Libertad involucran cantidades significativas de explosivos y accesorios de voladura. La trazabilidad, almacenamiento, transporte y control de materiales sensibles se mantienen como variables relevantes para el riesgo patrimonial.",
       },
       {
         titulo: "La minería ilegal muestra capacidad operacional",
         explicacion:
+          "Socavones profundos, maquinaria pesada, generadores e insumos químicos revelan una organización superior a la de una actividad extractiva ocasional.",
+        explicacionOriginal:
           "El hallazgo de socavones profundos, maquinaria pesada, generadores, insumos químicos y material procesado revela un grado de organización superior al de una actividad extractiva ocasional.",
       },
       {
         titulo: "El componente social sigue formando parte de la continuidad",
         explicacion:
+          "El caso Sipán muestra que el diálogo y el seguimiento de compromisos pueden evitar que una diferencia comunitaria escale a una afectación operacional.",
+        explicacionOriginal:
           "El caso Sipán muestra que mecanismos de diálogo, seguimiento de compromisos y gestión territorial pueden evitar que una diferencia contractual o comunitaria evolucione hacia una afectación operacional.",
       },
     ],
@@ -304,16 +310,22 @@ export const lecturaRegionalPorZona: Record<ZonaMinera, LecturaRegionalK2> = {
       {
         titulo: "Riesgos distintos convergen sobre la continuidad",
         explicacion:
+          "Minería ilegal organizada, explosivos y contingencias ambientales aparecen simultáneamente en un mismo entorno regional.",
+        explicacionOriginal:
           "En un mismo entorno regional aparecen simultáneamente minería ilegal organizada, explosivos y contingencias ambientales de operaciones formales.",
       },
       {
         titulo: "El perímetro ya no es suficiente",
         explicacion:
+          "Parte del riesgo está fuera del núcleo: activos periféricos, socavones clandestinos, zonas ambientales sensibles y corredores dispersos.",
+        explicacionOriginal:
           "Parte de los riesgos se encuentra en activos periféricos, socavones clandestinos, zonas ambientales sensibles, vías y corredores con instalaciones dispersas.",
       },
       {
         titulo: "Una emergencia ambiental también es un evento de seguridad",
         explicacion:
+          "Controlar accesos, preservar evidencia y coordinar con autoridades exige que seguridad participe junto con las áreas técnicas.",
+        explicacionOriginal:
           "Controlar accesos, preservar evidencia, delimitar áreas peligrosas, establecer comunicaciones y coordinar con autoridades requiere la participación de seguridad junto con las áreas técnicas.",
       },
     ],
@@ -331,16 +343,22 @@ export const lecturaRegionalPorZona: Record<ZonaMinera, LecturaRegionalK2> = {
       {
         titulo: "Convergencia entre minería ilegal y crimen armado",
         explicacion:
+          "Madre de Dios demuestra que organizaciones de extracción ilegal cuentan con armamento y capacidad de protección territorial.",
+        explicacionOriginal:
           "Madre de Dios demuestra que determinadas organizaciones vinculadas a extracción ilegal cuentan además con armamento y capacidad de protección territorial.",
       },
       {
         titulo: "La continuidad sigue dependiendo del componente social",
         explicacion:
+          "Los diálogos activos en Apurímac confirman que la relación comunidad–operación debe seguirse antes de cualquier afectación de accesos.",
+        explicacionOriginal:
           "Los espacios de diálogo activos en Apurímac muestran que la relación comunidad–operación continúa siendo una variable que debe seguirse antes de cualquier potencial afectación de accesos o continuidad.",
       },
       {
         titulo: "Las redes ilegales poseen infraestructura significativa",
         explicacion:
+          "Las intervenciones en Cusco y Madre de Dios involucran infraestructura de decenas de millones de soles: capacidad logística y de reposición.",
+        explicacionOriginal:
           "Las intervenciones recientes en Cusco y Madre de Dios involucran infraestructura valorizada en decenas de millones de soles. Esto sugiere capacidad logística, abastecimiento y reposición.",
       },
     ],

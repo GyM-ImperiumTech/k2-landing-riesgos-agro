@@ -24,7 +24,9 @@ export function LecturaRegional({ lectura }: { lectura: LecturaRegionalK2 }) {
               </span>
             </div>
             <h4 className="mt-2.5 text-base font-bold leading-snug text-white sm:text-lg">{p.titulo}</h4>
-            <p className="mt-2.5 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/80">
+            {/* Sin justificar: en una columna de ~300px el justificado abre
+                huecos muy visibles entre palabras. */}
+            <p className="mt-2.5 text-sm leading-relaxed tracking-[-0.01em] text-white/80">
               {p.explicacion}
             </p>
           </article>

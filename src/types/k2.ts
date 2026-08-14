@@ -27,7 +27,14 @@ export interface FuenteReporte {
 /** Patrón observado en la región, con su explicación. */
 export interface PatronRegional {
   titulo: string;
+  /**
+   * Versión puntual que se muestra en la tarjeta. Condensada a pedido del
+   * cliente sin cambiar el foco; el texto íntegro del documento queda en
+   * `explicacionOriginal` como registro editorial.
+   */
   explicacion: string;
+  /** Texto literal del documento editorial. No se muestra; sirve de respaldo. */
+  explicacionOriginal?: string;
 }
 
 export interface LecturaRegionalK2 {

@@ -10,8 +10,9 @@ function fmtFecha(fecha: string) {
   return new Date(fecha).toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" });
 }
 
-// Envuelve la palabra/frase clave del titular en un <span> de acento. Sin
-// coincidencia, devuelve el texto tal cual.
+// Destaca la palabra/frase clave del titular. Va en blanco (no en cian) porque
+// el titular ya esta pintado con el color de su nivel de riesgo y un tercer
+// color competiria con esa lectura. Sin coincidencia, devuelve el texto igual.
 function tituloConResaltado(titulo: string, palabraClave?: string) {
   if (!palabraClave) return titulo;
   const i = titulo.toLowerCase().indexOf(palabraClave.toLowerCase());
@@ -19,7 +20,7 @@ function tituloConResaltado(titulo: string, palabraClave?: string) {
   return (
     <>
       {titulo.slice(0, i)}
-      <span className="text-accent">{titulo.slice(i, i + palabraClave.length)}</span>
+      <span className="text-white">{titulo.slice(i, i + palabraClave.length)}</span>
       {titulo.slice(i + palabraClave.length)}
     </>
   );
@@ -145,13 +146,24 @@ export function NoticiaHeroCarousel({
           </div>
 
           {/* Un escalon por debajo del titulo de seccion (2xl/3xl) y en
-              semibold: el titular no debe competir con el encabezado. */}
-          <h3 className="mt-3 text-lg font-semibold leading-snug text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.7)] sm:text-xl md:text-2xl">
+              semibold: el titular no debe competir con el encabezado. El color
+              lo da el nivel de riesgo (rojo critico / naranja alto / amarillo
+              medio / verde bajo), igual que la leyenda del mapa. */}
+          <h3
+            className="mt-3 text-lg font-semibold leading-snug [text-shadow:0_2px_16px_rgba(0,0,0,0.7)] sm:text-xl md:text-2xl"
+            style={{ color: tone.border }}
+          >
             {resaltarPalabraClave ? tituloConResaltado(n.titulo, n.palabraClave) : n.titulo}
           </h3>
 
-          <p className="mt-3.5 text-sm leading-relaxed text-white/95 sm:text-base">{n.resumen}</p>
-          {n.detalle && <p className="mt-2.5 text-sm leading-relaxed text-white/75">{n.detalle}</p>}
+          {/* Justificado SIN partir palabras (nada de hyphens: el usuario no
+              quiere guiones de corte). Para que el justificado no abra huecos
+              entre palabras se compacta el entreletrado un -0.01em, que entran
+              mas caracteres por linea y el reparto de espacio es menor. */}
+          <p className="mt-3.5 text-justify tracking-[-0.01em] text-sm leading-relaxed text-white/95 sm:text-base">{n.resumen}</p>
+          {n.detalle && (
+            <p className="mt-2.5 text-justify tracking-[-0.01em] text-sm leading-relaxed text-white/75">{n.detalle}</p>
+          )}
           <p className="mt-4 text-xs text-white/55">Fuente: {n.fuente}</p>
         </div>
 

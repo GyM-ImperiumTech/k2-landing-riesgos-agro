@@ -24,18 +24,18 @@ export function PanoramaRiesgo({ panorama }: { panorama: PanoramaRiesgoZona }) {
       <div>
         <h2 className="text-3xl font-extrabold tracking-tight text-accent md:text-4xl">Panorama de Riesgo</h2>
 
-        <Parrafo segmentos={panorama.intro} className="mt-4 text-base leading-relaxed text-white md:text-lg" />
+        <Parrafo segmentos={panorama.intro} className="mt-4 text-justify tracking-[-0.01em] text-base leading-relaxed text-white md:text-lg" />
 
         <ul className="mt-4 space-y-2.5">
           {panorama.factores.map((f) => (
             <li key={f} className="flex gap-2.5 text-base leading-relaxed text-white md:text-lg">
               <span aria-hidden className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
-              <span>{f}</span>
+              <span className="text-justify tracking-[-0.01em]">{f}</span>
             </li>
           ))}
         </ul>
 
-        <Parrafo segmentos={panorama.cierre} className="mt-5 text-base leading-relaxed text-white md:text-lg" />
+        <Parrafo segmentos={panorama.cierre} className="mt-5 text-justify tracking-[-0.01em] text-base leading-relaxed text-white md:text-lg" />
       </div>
 
       <figure className="m-0">

@@ -65,10 +65,13 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
       {/* 4 — Proyecciones y recomendaciones */}
       <section className="k2-fade-up">
         <ReportHeading lineOne="Proyecciones y" lineTwo="recomendaciones" align="center" />
-        <p className="mt-3 text-sm leading-relaxed text-white/90">{analisisPorZona[zona]}</p>
+        <p className="mt-3 text-justify tracking-[-0.01em] text-sm leading-relaxed text-white/90">{analisisPorZona[zona]}</p>
         <ul className="mt-4 space-y-1.5 text-sm text-white/90">
           {recomendacionesSeguridad.map((r, i) => (
-            <li key={i} className="flex gap-2"><span className="text-accent">·</span><span>{r}</span></li>
+            <li key={i} className="flex gap-2">
+              <span className="text-accent">·</span>
+              <span className="text-justify tracking-[-0.01em]">{r}</span>
+            </li>
           ))}
         </ul>
       </section>

@@ -25,16 +25,18 @@ const CERTIFICACIONES: { src: string; alt: string }[] = [
 
 export function ReportCertifications() {
   return (
-    <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-4 sm:gap-x-7">
+    // En pantallas anchas la fila se reparte de extremo a extremo; al envolverse
+    // en pantallas chicas vuelve a centrarse para no dejar huecos raros.
+    <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-5 sm:gap-x-8 lg:justify-between lg:gap-x-4">
       {CERTIFICACIONES.map((c) => (
-        <li key={c.alt} className="flex h-11 items-center sm:h-12">
+        <li key={c.alt} className="flex h-14 items-center sm:h-16 lg:h-20">
           {/* Se acota alto Y ancho: normalizar solo por alto hace que los
               logos apaisados (DGAC) se vean enormes al lado de los cuadrados. */}
           <img
             src={c.src}
             alt={c.alt}
             loading="lazy"
-            className="max-h-11 w-auto max-w-[92px] object-contain sm:max-h-12 sm:max-w-[104px]"
+            className="max-h-14 w-auto max-w-[110px] object-contain sm:max-h-16 sm:max-w-[140px] lg:max-h-20 lg:max-w-[165px]"
           />
         </li>
       ))}

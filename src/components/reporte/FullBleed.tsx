@@ -16,6 +16,12 @@ export const COLUMNA_HERO = "mx-auto w-full max-w-[1280px] px-5 sm:px-7 md:px-10
  *
  * Requiere `overflow-x-hidden` en el contenedor de pagina: 100vw no descuenta
  * el ancho de la barra de scroll y sin eso aparece scroll horizontal.
+ *
+ * IMPORTANTE: usarlo en flujo de bloque. El truco `left-1/2 + -translate-x-1/2`
+ * solo cuadra si su contenedor esta centrado en el viewport y no le aplica
+ * ningun desplazamiento extra; dentro de un flex con `items-center`, el propio
+ * centrado del flex se suma y el bloque termina corrido cientos de px hacia la
+ * izquierda (paso con la franja de certificaciones).
  */
 export function FullBleed({ children, maxWidth }: { children: ReactNode; maxWidth?: number }) {
   return (

@@ -1,4 +1,5 @@
 import { COLUMNA_HERO } from "@/components/reporte/FullBleed";
+import { SomosParteGrupoHng } from "@/components/reporte/ReportBrandFooter";
 import { cn } from "@/lib/utils";
 import somosK2 from "@/assets/somos-k2.jpg";
 
@@ -18,7 +19,13 @@ export function SomosK2Hero() {
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/85 to-black/45 md:bg-gradient-to-r md:from-black md:via-black/85 md:to-transparent" />
 
       <div className={cn(COLUMNA_HERO, "relative py-10 md:py-14")}>
-        <div className="max-w-xl">
+        {/* Sello del grupo en la esquina superior derecha de la imagen, dentro
+            de la columna de contenido para que respete los márgenes laterales. */}
+        <div className="flex justify-end">
+          <SomosParteGrupoHng className="h-11 w-auto opacity-95 sm:h-12 md:h-14" />
+        </div>
+
+        <div className="mt-6 max-w-xl md:mt-4">
           <div className="flex items-end gap-4 sm:gap-5">
             <div className="shrink-0 text-center leading-none">
               <div className="text-5xl font-extrabold text-accent sm:text-6xl md:text-7xl">+10</div>

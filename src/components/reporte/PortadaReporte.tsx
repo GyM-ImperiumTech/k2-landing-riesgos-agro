@@ -24,13 +24,16 @@ export function PortadaReporte({
     // El bloque se levanta del borde inferior con más padding abajo que arriba,
     // para que el título no quede tan pegado al pie de la portada.
     <section className="relative flex min-h-[560px] flex-col justify-end overflow-hidden bg-black px-6 pb-24 pt-12 sm:min-h-[680px] md:min-h-[780px] md:px-10 md:pb-32 md:pt-16">
-      {/* `object-position` alto: la foto ya viene recortada por debajo de las
-          máscaras, y este encuadre prioriza torsos y armamento sobre las botas. */}
+      {/* La foto es el original completo (vertical), así que en un hero ancho el
+          navegador recorta arriba y abajo, y el encuadre se desplaza según el
+          ancho. Los rostros ocupan la banda y≈188–486 del archivo: `15%` es el
+          valor más alto que los mantiene completos a 1280, 1600 y 1920 px
+          (con 20% y 25% los cascos ya salen cortados). */}
       <img
         src={backgroundImage}
         alt=""
         className="absolute inset-0 h-full w-full object-cover opacity-75"
-        style={{ objectPosition: "center 25%" }}
+        style={{ objectPosition: "center 15%" }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/55 to-black" />
 

@@ -16,11 +16,22 @@ export function SomosK2Hero({ titulo, texto }: { titulo: string; texto: string }
   const resto = m ? m[3] : titulo;
 
   return (
-    <div className="relative overflow-hidden bg-black">
-      <img src={somosK2} alt="" className="absolute inset-0 h-full w-full object-cover object-right" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/85 to-black/45 md:bg-gradient-to-r md:from-black md:via-black/85 md:to-transparent" />
+    // Desde lg el bloque toma la PROPORCIÓN de la foto (1600x575) y el texto se
+    // superpone: así la foto nunca se recorta. Antes el alto lo fijaba el texto,
+    // y al no coincidir con la proporción de la imagen `object-cover` le comía
+    // un 16% de alto — y más aún mientras más ancha la pantalla.
+    // Por debajo de lg no hay altura suficiente para superponer el texto, así
+    // que la foto va en su proporción natural y el texto debajo, sobre negro.
+    <div className="relative overflow-hidden bg-black lg:aspect-[1600/575]">
+      <img
+        src={somosK2}
+        alt=""
+        className="block w-full lg:absolute lg:inset-0 lg:h-full lg:object-cover lg:object-right"
+      />
+      {/* El degradado solo hace falta donde el texto va encima de la foto. */}
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-black via-black/85 to-transparent lg:block" />
 
-      <div className={cn(COLUMNA_HERO, "relative py-10 md:py-14")}>
+      <div className={cn(COLUMNA_HERO, "relative py-8 md:py-10 lg:py-10")}>
         {/* Sello del grupo en la esquina superior derecha de la imagen, dentro
             de la columna de contenido para que respete los márgenes laterales. */}
         <div className="flex justify-end">

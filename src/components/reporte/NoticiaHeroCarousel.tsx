@@ -124,11 +124,14 @@ export function NoticiaHeroCarousel({
       <div
         className={cn(
           COLUMNA_HERO,
-          "relative grid gap-6 py-7 md:min-h-[520px] md:pb-8 md:pt-12 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10",
+          // Sin `items-end` global: el texto se ancla arriba (pegado al título
+          // de la sección, con respiro hacia abajo) y solo las miniaturas
+          // bajan a la esquina inferior derecha.
+          "relative grid gap-6 py-7 md:min-h-[520px] md:pb-8 md:pt-8 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10",
         )}
       >
         {/* Panel de texto: el detalle completo va aquí, no en un popup. */}
-        <div key={activo} className="max-w-xl animate-in fade-in duration-500 motion-reduce:animate-none">
+        <div key={activo} className="max-w-xl animate-in fade-in duration-500 motion-reduce:animate-none lg:self-start">
           <div className="flex flex-wrap items-center gap-2.5">
             <span
               className="inline-block rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
@@ -153,7 +156,7 @@ export function NoticiaHeroCarousel({
         </div>
 
         {/* Tira de miniaturas — hace de selector y de indicador de posición. */}
-        <div className="flex flex-col gap-3 lg:items-end lg:gap-4">
+        <div className="flex flex-col gap-3 lg:items-end lg:gap-4 lg:self-end">
           {/* En lg la tira baja al final para quedar pegada a la esquina
               inferior derecha, con las flechas encima. */}
           <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0 lg:order-2 lg:gap-3">

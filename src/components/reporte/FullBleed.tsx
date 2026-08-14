@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 
 /**
+ * Columna de contenido de los bloques a sangre completa. La comparten el hero
+ * y el encabezado de su sección para que ambos arranquen en el MISMO borde
+ * izquierdo — si se duplican estos valores a mano, los títulos se desalinean
+ * respecto al texto del hero.
+ */
+export const COLUMNA_HERO = "mx-auto w-full max-w-[1280px] px-5 sm:px-7 md:px-10 lg:px-12";
+
+/**
  * Rompe el ancho limitado de la columna de contenido (max-w-3xl) para que un
  * bloque ocupe todo el ancho de la ventana. Sin `maxWidth` llega de borde a
  * borde (para heros a sangre completa); con `maxWidth` se limita, evitando

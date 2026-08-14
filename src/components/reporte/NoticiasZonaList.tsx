@@ -1,4 +1,5 @@
-import { FullBleed } from "@/components/reporte/FullBleed";
+import { cn } from "@/lib/utils";
+import { FullBleed, COLUMNA_HERO } from "@/components/reporte/FullBleed";
 import { MapaZonasRiesgo } from "@/components/reporte/MapaZonasRiesgo";
 import { NoticiaHeroCarousel } from "@/components/reporte/NoticiaHeroCarousel";
 import { PanoramaRiesgo } from "@/components/reporte/PanoramaRiesgo";
@@ -33,7 +34,7 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
 
       {/* 2 — Zonas de Riesgo Activo (panorama nacional) */}
       <section className="k2-fade-up">
-        <ReportHeading lineOne="Zonas de Riesgo Activo" lineTwo="Minería Perú" align="center" />
+        <ReportHeading lineOne="Zonas de Riesgo Activo" lineTwo="a nivel nacional" align="center" />
         <FullBleed maxWidth={1280}>
           <MapaZonasRiesgo zonas={zonasRiesgoActivo} fuente={fuenteZonasRiesgoActivo} />
         </FullBleed>
@@ -43,8 +44,13 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
 
       {/* 3 — ¿Qué está pasando a nivel mundial? */}
       <section className="k2-fade-up">
-        <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" />
-        <p className="mt-2 text-xs text-muted-foreground">Noticias internacionales con posible impacto en el sector minero.</p>
+        {/* Encabezado centrado, igual que el del mapa. */}
+        <FullBleed>
+          <div className={cn(COLUMNA_HERO, "text-center")}>
+            <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" align="center" unaLinea />
+            <p className="mt-2 text-xs text-muted-foreground">Noticias internacionales con posible impacto en el sector minero.</p>
+          </div>
+        </FullBleed>
         <FullBleed>
           <NoticiaHeroCarousel
             noticias={noticiasGlobales}

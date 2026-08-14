@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { COLUMNA_HERO } from "@/components/reporte/FullBleed";
 import { priorityLabel } from "@/lib/labels";
 import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import type { NoticiaReporte } from "@/types/k2";
@@ -115,11 +116,17 @@ export function NoticiaHeroCarousel({
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/35 md:bg-gradient-to-r md:from-black md:via-black/85 md:to-black/20" />
 
       {/* La foto llega de borde a borde, pero el contenido se mantiene dentro
-          de una columna centrada con margenes laterales. */}
-      {/* El reparto en 2 columnas arranca en lg: a 768px las miniaturas se
+          de COLUMNA_HERO — la misma que usa el encabezado de la sección, para
+          que los títulos queden alineados con este texto.
+          El reparto en 2 columnas arranca en lg: a 768px las miniaturas se
           llevaban tanto ancho que el texto quedaba en una columna de ~164px,
           así que en tablet el contenido se apila. */}
-      <div className="relative mx-auto grid max-w-[1280px] gap-6 px-5 py-7 sm:px-7 md:min-h-[520px] md:px-10 md:py-12 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10 lg:px-12">
+      <div
+        className={cn(
+          COLUMNA_HERO,
+          "relative grid gap-6 py-7 md:min-h-[520px] md:pb-8 md:pt-12 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10",
+        )}
+      >
         {/* Panel de texto: el detalle completo va aquí, no en un popup. */}
         <div key={activo} className="max-w-xl animate-in fade-in duration-500 motion-reduce:animate-none">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -145,7 +152,9 @@ export function NoticiaHeroCarousel({
 
         {/* Tira de miniaturas — hace de selector y de indicador de posición. */}
         <div className="flex flex-col gap-3 lg:items-end lg:gap-4">
-          <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0 lg:gap-3">
+          {/* En lg la tira baja al final para quedar pegada a la esquina
+              inferior derecha, con las flechas encima. */}
+          <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0 lg:order-2 lg:gap-3">
             {noticias.map((it, i) => {
               const t = REPORT_SEVERITY[it.prioridad];
               const esActivo = i === activo;
@@ -157,19 +166,21 @@ export function NoticiaHeroCarousel({
                   aria-current={esActivo}
                   aria-label={`Ver: ${it.titulo}`}
                   className={cn(
-                    "group relative aspect-[3/4] w-[74px] shrink-0 overflow-hidden rounded-md transition-all duration-300 sm:w-[86px] lg:w-[112px]",
+                    "group relative aspect-[3/4] w-[96px] shrink-0 overflow-hidden rounded-lg transition-all duration-300 sm:w-[112px] lg:w-[146px]",
                     esActivo
                       ? "ring-2 ring-white lg:scale-105"
-                      : "opacity-60 hover:opacity-100 focus-visible:opacity-100",
+                      : "opacity-70 hover:opacity-100 focus-visible:opacity-100",
                   )}
                   style={esActivo ? { boxShadow: `0 0 0 4px ${t.border}55` } : undefined}
                 >
                   {it.imagen && (
                     <img src={it.imagen} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                   )}
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-                  <span className="absolute inset-x-1 bottom-1 line-clamp-3 text-left text-[9px] font-semibold leading-tight text-white md:text-[10px]">
-                    {it.region ?? it.fuente}
+                  <span className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
+                  {/* Solo el titular: el detalle completo se lee cuando la
+                      noticia pasa a ser el slide principal. */}
+                  <span className="absolute inset-x-2 bottom-2 line-clamp-4 text-left text-[10px] font-bold leading-tight text-white sm:text-[11px] lg:text-xs">
+                    {it.titulo}
                   </span>
                 </button>
               );
@@ -178,7 +189,7 @@ export function NoticiaHeroCarousel({
 
           {/* Flechas juntas bajo la tira: en mobile basta con tocar las
               miniaturas, así que se ocultan. */}
-          <div className="hidden gap-2 md:flex">
+          <div className="hidden gap-2 md:flex lg:order-1">
             <button
               type="button"
               aria-label="Noticia anterior"

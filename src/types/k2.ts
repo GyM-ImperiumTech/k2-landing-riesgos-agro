@@ -4,6 +4,25 @@ export type Priority = "P1" | "P2" | "P3" | "P4";
 // nacional y a qué landing corresponde cada suscriptor.
 export type ZonaMinera = "norte" | "centro" | "sur";
 
+// Fragmento de texto del panorama: `destacado` lo pinta en cian, como en la
+// plantilla oficial (cifras y frases clave resaltadas dentro del párrafo).
+export interface TextoSegmento {
+  texto: string;
+  destacado?: boolean;
+}
+
+export interface PanoramaRiesgoZona {
+  intro: TextoSegmento[];
+  factores: string[];
+  cierre: TextoSegmento[];
+  destacada: {
+    imagen: string;
+    lugar: string;
+    fecha: string;
+    pie: string;
+  };
+}
+
 export interface NoticiaReporte {
   titulo: string;
   resumen: string;

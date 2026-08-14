@@ -1,9 +1,18 @@
 import type { ReactNode } from "react";
 import { SimpleMap, type ResaltadoMapa } from "@/components/k2/SimpleMap";
 import { NoticiaZonaBloque, NoticiaMundialCard } from "@/components/reporte/NoticiaZonaCard";
+import { PanoramaRiesgo } from "@/components/reporte/PanoramaRiesgo";
+import { AlertasEstrategicas } from "@/components/reporte/AlertasEstrategicas";
 import { ReportHeading } from "@/components/k2/ReportHeading";
 import { ZONA_LABEL } from "@/data/prospectosMineria";
-import { noticiasPorZona, noticiasGlobales, analisisPorZona, recomendacionesSeguridad } from "@/data/contenidoReporteMineria";
+import {
+  noticiasPorZona,
+  noticiasGlobales,
+  analisisPorZona,
+  recomendacionesSeguridad,
+  panoramaPorZona,
+  alertasPorZona,
+} from "@/data/contenidoReporteMineria";
 import type { NoticiaReporte, Priority, ZonaMinera } from "@/types/k2";
 
 const RANGO_PRIORIDAD: Record<Priority, number> = { P1: 0, P2: 1, P3: 2, P4: 3 };
@@ -37,6 +46,20 @@ export function NoticiasZonaList({ zona, subtituloNoticias }: {
 
   return (
     <>
+      {/* Panorama de Riesgo — resumen ejecutivo + noticia más relevante */}
+      <FullBleed maxWidth={1100}>
+        <PanoramaRiesgo panorama={panoramaPorZona[zona]} />
+      </FullBleed>
+
+      <div className="cyan-divider" />
+
+      {/* Alertas estratégicas del entorno — 4 noticias clave del mes */}
+      <FullBleed maxWidth={1100}>
+        <AlertasEstrategicas alertas={alertasPorZona[zona]} />
+      </FullBleed>
+
+      <div className="cyan-divider" />
+
       {/* 1 — ¿Qué está pasando a tu alrededor? */}
       <section className="k2-fade-up">
         <ReportHeading lineOne="¿Qué está pasando" lineTwo="a tu alrededor?" />

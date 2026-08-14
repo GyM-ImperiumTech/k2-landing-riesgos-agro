@@ -3,9 +3,13 @@ import { useParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { NoticiasZonaList } from "@/components/reporte/NoticiasZonaList";
 import { PublicReportShell } from "@/components/reporte/PublicReportShell";
+import { PortadaReporte } from "@/components/reporte/PortadaReporte";
 import { ZONA_LABEL, ZONA_REGIONES } from "@/data/prospectosMineria";
 import { trackPageView } from "@/lib/analytics";
 import type { ZonaMinera } from "@/types/k2";
+// TODO: reemplazar por la foto real que dio el usuario para la portada
+// (equipo K2 en socavón minero) en cuanto comparta la ruta del archivo.
+import portadaBg from "@/assets/reporte-bg.jpg";
 
 const ZONAS_VALIDAS: ZonaMinera[] = ["norte", "centro", "sur"];
 
@@ -38,6 +42,7 @@ export default function NoticiasZona() {
     <PublicReportShell
       eyebrow="Inteligencia de riesgo · Sector minero"
       titulo={`K2 · Reporte de Riesgo · ${ZONA_LABEL[zonaValida]}`}
+      portada={<PortadaReporte backgroundImage={portadaBg} periodo="Agosto 2026" />}
     >
       <Card className="border-dashed border-border/70 bg-card/60">
         <CardContent className="p-3 text-xs text-muted-foreground">

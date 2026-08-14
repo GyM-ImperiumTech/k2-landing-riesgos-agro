@@ -1,4 +1,4 @@
-import type { NoticiaReporte, ZonaMinera } from "@/types/k2";
+import type { NoticiaReporte, PanoramaRiesgoZona, ZonaMinera } from "@/types/k2";
 import norte1 from "@/assets/noticias/norte-1.jpg";
 import norte2 from "@/assets/noticias/norte-2.jpg";
 import norte3 from "@/assets/noticias/norte-3.jpg";
@@ -186,6 +186,228 @@ export const noticiasGlobales: NoticiaReporte[] = [
     imagen: global3,
   },
 ];
+
+// ============================================================
+// "Panorama de Riesgo" — resumen ejecutivo de apertura del reporte, con la
+// noticia más relevante del periodo al costado. Réplica de la plantilla
+// oficial: párrafo con cifras/frases clave resaltadas en cian + 3 factores.
+// TODO: la foto de la `destacada` debe ser la del incidente real; por ahora
+// reutiliza una foto de operación de K2 como referencia visual.
+// ============================================================
+export const panoramaPorZona: Record<ZonaMinera, PanoramaRiesgoZona> = {
+  norte: {
+    intro: [
+      { texto: "El sector minero peruano enfrenta en agosto 2026 un escenario de riesgo elevado marcado por " },
+      { texto: "la convergencia de tres factores", destacado: true },
+      { texto: ":" },
+    ],
+    factores: [
+      "Conflictividad social activa en zonas de alta producción.",
+      "Escalada de ataques de minería ilegal organizada en Pataz.",
+      "Vacío de gobernanza en el contexto del proceso electoral.",
+    ],
+    cierre: [
+      { texto: "La PCM reporta " },
+      { texto: "46 conflictos sociales activos", destacado: true },
+      { texto: " vinculados al sector minero, de los cuales " },
+      { texto: "6 son de riesgo crítico", destacado: true },
+      { texto: " y " },
+      { texto: "39 de riesgo inminente", destacado: true },
+      { texto: "." },
+    ],
+    destacada: {
+      imagen: norte2,
+      lugar: "Pataz, La Libertad",
+      fecha: "Junio 2026",
+      pie: "Sujetos no identificados atentaron con explosivos contra las oficinas administrativas de Santa María en Pataz, dejando 2 heridos y daños en instalaciones.",
+    },
+  },
+  centro: {
+    intro: [
+      { texto: "El corredor minero central enfrenta en agosto 2026 un escenario de riesgo elevado concentrado en " },
+      { texto: "la cadena logística terrestre", destacado: true },
+      { texto: ", marcado por tres factores:" },
+    ],
+    factores: [
+      "Amenaza de bloqueo de vías nacionales por gremios de transporte.",
+      "Nuevas restricciones municipales al tránsito de carga pesada.",
+      "Presión social por demandas hídricas sin resolver en Pasco.",
+    ],
+    cierre: [
+      { texto: "La PCM reporta " },
+      { texto: "46 conflictos sociales activos", destacado: true },
+      { texto: " vinculados al sector minero a nivel nacional; en la zona centro se concentran " },
+      { texto: "12 casos", destacado: true },
+      { texto: ", de los cuales " },
+      { texto: "2 son de riesgo crítico", destacado: true },
+      { texto: "." },
+    ],
+    destacada: {
+      imagen: centro1,
+      lugar: "Junín",
+      fecha: "Agosto 2026",
+      pie: "El gremio de transportistas de carga pesada anunció el bloqueo del tramo que conecta con la operación si no se revisa el cobro de peaje adicional.",
+    },
+  },
+  sur: {
+    intro: [
+      { texto: "La zona sur concentra en agosto 2026 " },
+      { texto: "el nivel de riesgo más alto del país", destacado: true },
+      { texto: ", marcado por la convergencia de tres factores:" },
+    ],
+    factores: [
+      "Tensiones sociales heredadas de las protestas de julio en Puno.",
+      "Demandas hídricas activas de comités de regantes en Arequipa.",
+      "Incremento de asaltos a unidades de carga en el corredor vial sur.",
+    ],
+    cierre: [
+      { texto: "La PCM reporta " },
+      { texto: "46 conflictos sociales activos", destacado: true },
+      { texto: " vinculados al sector minero a nivel nacional; en la zona sur se concentran " },
+      { texto: "18 casos", destacado: true },
+      { texto: ", de los cuales " },
+      { texto: "4 son de riesgo crítico", destacado: true },
+      { texto: "." },
+    ],
+    destacada: {
+      imagen: sur2,
+      lugar: "Puno",
+      fecha: "Agosto 2026",
+      pie: "Analistas locales advierten la posibilidad de nuevas movilizaciones en el corredor vial sur, vinculadas a compromisos de inversión social pendientes tras las protestas de julio.",
+    },
+  },
+};
+
+// "Alertas estratégicas del entorno" — las 4 noticias clave del mes por zona
+// (grilla de 4 tarjetas, popup con el detalle al hacer clic).
+export const alertasPorZona: Record<ZonaMinera, NoticiaReporte[]> = {
+  norte: [
+    {
+      titulo: "Explosivos contra oficinas administrativas de operación en Pataz",
+      resumen: "Sujetos no identificados detonaron carga explosiva contra instalaciones administrativas; se reportan 2 heridos y daños materiales.",
+      detalle: "El ataque se produjo de madrugada, cuando solo había personal de seguridad y administrativo en las instalaciones. La PNP y el Ministerio Público abrieron investigación por presunta vinculación con redes de minería ilegal que operan en la zona. Es el tercer ataque registrado en el distrito en dos meses, un patrón que sugiere acción organizada y no incidentes aislados.",
+      fecha: "2026-08-09",
+      fuente: "Ministerio Público — Nota de prensa",
+      prioridad: "P1",
+      region: "La Libertad",
+      imagen: norte2,
+    },
+    {
+      titulo: "Comunidades de Cajamarca anuncian paro preventivo de 48 horas",
+      resumen: "Dirigentes locales convocan un paro exigiendo mesa de diálogo por compromisos ambientales pendientes, con bloqueos parciales previstos.",
+      detalle: "El comité de lucha fijó el inicio de la medida para el próximo lunes si la empresa operadora no confirma una reunión con autoridades sectoriales antes del fin de semana. Los puntos de bloqueo previstos son los accesos secundarios hacia el campamento, no la vía principal.",
+      fecha: "2026-08-06",
+      fuente: "Diario regional Panorama Cajamarquino",
+      prioridad: "P2",
+      region: "Cajamarca",
+      imagen: norte1,
+    },
+    {
+      titulo: "Intento de invasión en zona de amortiguamiento en Amazonas",
+      resumen: "Personal de seguridad detectó el ingreso de un grupo no identificado a terrenos colindantes con la concesión; se activó el protocolo de contención.",
+      detalle: "El grupo se retiró voluntariamente tras el contacto con el personal de seguridad, sin daños a la infraestructura ni enfrentamientos. La zona registró incidentes similares en los últimos seis meses, generalmente vinculados a minería informal en las inmediaciones.",
+      fecha: "2026-08-01",
+      fuente: "Radio Programas — Corresponsalía Amazonas",
+      prioridad: "P2",
+      region: "Amazonas",
+      imagen: norte4,
+    },
+    {
+      titulo: "Tres intervenciones por robo de combustible en vías de Piura",
+      resumen: "La Policía reporta tres operativos en el último mes por sustracción de combustible a unidades que abastecen operaciones mineras.",
+      detalle: "Los incidentes se concentran en un tramo de unos 40 kilómetros donde las unidades reducen velocidad por el estado de la vía. La PNP reforzó patrullajes nocturnos, pero las empresas de transporte contratadas reportan que el problema persiste.",
+      fecha: "2026-07-30",
+      fuente: "Policía Nacional del Perú — Piura",
+      prioridad: "P3",
+      region: "Piura",
+      imagen: norte3,
+    },
+  ],
+  centro: [
+    {
+      titulo: "Transportistas anuncian bloqueo de vía nacional en Junín",
+      resumen: "El gremio de carga pesada amenaza con bloquear el tramo que conecta con la operación si no se revisa el cobro de peaje adicional.",
+      detalle: "El gremio solicitó una mesa de trabajo con la concesionaria vial antes de concretar la medida, prevista para inicios de la próxima semana. De confirmarse, el tramo afectado es la única vía de acceso terrestre para el transporte de insumos hacia la operación.",
+      fecha: "2026-08-07",
+      fuente: "Correo — Edición Junín",
+      prioridad: "P2",
+      region: "Junín",
+      imagen: centro1,
+    },
+    {
+      titulo: "Comunidad de Pasco exige mesa de diálogo por fuente de agua",
+      resumen: "Dirigentes locales solicitan la intervención de la autoridad ambiental antes de escalar a medidas de fuerza; sin bloqueos por el momento.",
+      detalle: "La comunidad afirma haber notado cambios en la turbidez de una quebrada cercana, aunque no cuenta con un análisis técnico que lo confirme. La empresa ofreció facilitar un monitoreo participativo del agua como primer paso de diálogo.",
+      fecha: "2026-08-03",
+      fuente: "Correo — Edición Pasco",
+      prioridad: "P2",
+      region: "Pasco",
+      imagen: centro4,
+    },
+    {
+      titulo: "Nueva ordenanza restringe horarios de carga pesada hacia el puerto",
+      resumen: "Municipalidades del corredor logístico central añaden requisitos de horario para el traslado de minerales hacia el puerto.",
+      detalle: "La ordenanza restringe el tránsito de carga pesada en horario diurno dentro del casco urbano, lo que podría generar demoras en la cadena logística si no se ajustan los cronogramas de despacho. Empresas del sector ya solicitaron una prórroga de adecuación.",
+      fecha: "2026-08-05",
+      fuente: "El Peruano",
+      prioridad: "P3",
+      region: "Lima",
+      imagen: centro2,
+    },
+    {
+      titulo: "Alerta por movimientos sísmicos leves cerca de operaciones en Áncash",
+      resumen: "El Instituto Geofísico reportó una serie de sismos de baja intensidad; no hay daños, pero se recomienda monitoreo de taludes.",
+      detalle: "Los movimientos no superaron los 4.5 grados y no están asociados a fallas activas conocidas en el área de la operación. El IGP mantiene vigilancia de rutina, sin alertas adicionales.",
+      fecha: "2026-08-02",
+      fuente: "IGP — Reporte sísmico",
+      prioridad: "P4",
+      region: "Áncash",
+      imagen: centro3,
+    },
+  ],
+  sur: [
+    {
+      titulo: "Persisten tensiones sociales en el corredor vial sur en Puno",
+      resumen: "Analistas locales advierten la posibilidad de nuevas movilizaciones vinculadas a demandas postergadas de comunidades altiplánicas.",
+      detalle: "Las demandas se refieren a compromisos de inversión social que quedaron pendientes tras las protestas de julio y que, según dirigentes, no habrían tenido avances concretos. Se maneja como fecha tentativa el próximo aniversario de la comunidad, sin convocatoria formal aún.",
+      fecha: "2026-08-03",
+      fuente: "Los Andes — Puno",
+      prioridad: "P1",
+      region: "Puno",
+      imagen: sur2,
+    },
+    {
+      titulo: "Comité de regantes de Arequipa solicita reunión urgente por agua",
+      resumen: "La organización de regantes del valle pide a la autoridad de aguas convocar una mesa técnica antes de la temporada de siembra.",
+      detalle: "El pedido responde a la preocupación por la disponibilidad de agua en la próxima campaña agrícola, en un año de menor precipitación registrada. La autoridad de aguas señaló que evaluará la solicitud en los próximos días.",
+      fecha: "2026-08-06",
+      fuente: "La República — Sur",
+      prioridad: "P2",
+      region: "Arequipa",
+      imagen: sur1,
+    },
+    {
+      titulo: "Refuerzan seguridad vial en Cusco tras asaltos a unidades de carga",
+      resumen: "Autoridades regionales coordinan con la PNP mayor presencia en tramos identificados como de alto riesgo para el transporte de insumos.",
+      detalle: "Los asaltos reportados se concentran en tramos con poca visibilidad y escasa señal de telefonía móvil, lo que dificulta la respuesta oportuna. La PNP anunció puntos de control adicionales, aunque la cobertura completa del corredor tomará algunas semanas.",
+      fecha: "2026-07-29",
+      fuente: "Diario Sin Fronteras — Cusco",
+      prioridad: "P3",
+      region: "Cusco",
+      imagen: sur3,
+    },
+    {
+      titulo: "Avanza diálogo por infraestructura vial compartida en Moquegua",
+      resumen: "El gobierno regional y el gremio minero acuerdan una mesa de trabajo conjunta para el mantenimiento de vías compartidas.",
+      detalle: "El acuerdo busca un cronograma conjunto de mantenimiento para vías usadas tanto por la actividad minera como por la agricultura local, fuente de tensión en años anteriores. Es uno de los pocos casos de la región donde el diálogo avanza sin mediar un conflicto activo.",
+      fecha: "2026-07-28",
+      fuente: "Correo — Edición Moquegua",
+      prioridad: "P4",
+      region: "Moquegua",
+      imagen: sur4,
+    },
+  ],
+};
 
 export const analisisPorZona: Record<ZonaMinera, string> = {
   norte: "La conflictividad social en el corredor norte se mantiene en un nivel moderado, concentrada en demandas ambientales y de fiscalización hídrica. No se proyectan bloqueos prolongados en las próximas semanas, pero la fiscalización reforzada en La Libertad y los incidentes de robo de combustible en Piura sugieren mantener vigilancia sobre la cadena logística terrestre.",

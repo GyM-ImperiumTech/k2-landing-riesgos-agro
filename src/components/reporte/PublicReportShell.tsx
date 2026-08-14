@@ -11,11 +11,14 @@ export function PublicReportShell({
   eyebrow,
   titulo,
   subtitulo,
+  portada,
   children,
 }: {
   eyebrow: string;
   titulo: ReactNode;
   subtitulo?: ReactNode;
+  /** Portada tipo cover (ver PortadaReporte) — se muestra antes del header compacto. */
+  portada?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -29,6 +32,8 @@ export function PublicReportShell({
 
       <CornerBrackets corner="top-right" />
       <CornerBrackets corner="bottom-left" />
+
+      {portada}
 
       <header className="relative bg-background-elev text-foreground">
         <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7 k2-fade-up">

@@ -7,21 +7,26 @@ import type {
   ZonaMinera,
   ZonaRiesgoActivo,
 } from "@/types/k2";
-import norte1 from "@/assets/noticias/norte-1.jpg";
-import norte2 from "@/assets/noticias/norte-2.jpg";
-import norte3 from "@/assets/noticias/norte-3.jpg";
-import norte4 from "@/assets/noticias/norte-4.jpg";
-import centro1 from "@/assets/noticias/centro-1.jpg";
-import centro2 from "@/assets/noticias/centro-2.jpg";
-import centro3 from "@/assets/noticias/centro-3.jpg";
-import centro4 from "@/assets/noticias/centro-4.jpg";
-import sur1 from "@/assets/noticias/sur-1.jpg";
-import sur2 from "@/assets/noticias/sur-2.jpg";
-import sur3 from "@/assets/noticias/sur-3.jpg";
-import sur4 from "@/assets/noticias/sur-4.jpg";
-import global1 from "@/assets/noticias/global-1.jpg";
-import global2 from "@/assets/noticias/global-2.jpg";
-import global3 from "@/assets/noticias/global-3.jpg";
+/* Collages oficiales de Agosto 2026. Son los de
+ * `src/assets/Collages_Radar_Mineria_Agosto_2026/` recomprimidos para web
+ * (1920x1080 -> 1600x900, calidad 82: 14.5 MB -> 3.9 MB). No se recortó ni se
+ * alteró el encuadre de ninguno; los originales siguen en esa carpeta.
+ * A la derecha, el archivo original al que corresponde cada uno. */
+import norte1 from "@/assets/noticias/oficiales/norte-1.jpg";   // 01_Piura_SUCAMEC_17_toneladas_explosivos
+import norte2 from "@/assets/noticias/oficiales/norte-2.jpg";   // 02_La_Libertad_5200_dinamitas_Quiruvilca
+import norte3 from "@/assets/noticias/oficiales/norte-3.jpg";   // 03_La_Libertad_Socavon_200_metros
+import norte4 from "@/assets/noticias/oficiales/norte-4.jpg";   // 04_Cajamarca_Cierre_mina_Sipan
+import centro1 from "@/assets/noticias/oficiales/centro-1.jpg"; // 01_Canete_Operacion_clandestina
+import centro2 from "@/assets/noticias/oficiales/centro-2.jpg"; // 02_Pasco_Filtraciones_agua_acida
+import centro3 from "@/assets/noticias/oficiales/centro-3.jpg"; // 03_Junin_Fuga_de_relaves_Carahuacra
+import centro4 from "@/assets/noticias/oficiales/centro-4.jpg"; // 04_Junin_Incautacion_1043_explosivos_Tarma
+import sur1 from "@/assets/noticias/oficiales/sur-1.jpg";       // 01_Madre_de_Dios_Red_mineria_ilegal_arsenal
+import sur2 from "@/assets/noticias/oficiales/sur-2.jpg";       // 02_Apurimac_Dialogo_Pamputa_Las_Bambas
+import sur3 from "@/assets/noticias/oficiales/sur-3.jpg";       // 03_Cusco_Interdiccion_mineria_ilegal_Paucartambo
+import sur4 from "@/assets/noticias/oficiales/sur-4.jpg";       // 04_Madre_de_Dios_Operacion_FFAA_25_millones
+import global1 from "@/assets/noticias/oficiales/global-1.jpg"; // 01_Sudafrica_1149_detenidos
+import global2 from "@/assets/noticias/oficiales/global-2.jpg"; // 02_Canada_Incendio_Black_Dome_Mine
+import global3 from "@/assets/noticias/oficiales/global-3.jpg"; // 03_Australia_Explosion_tunel_mina
 
 /* ============================================================================
  * CONTENIDO EDITORIAL DEL REPORTE DE RIESGO SECTORIAL · MINERÍA · AGOSTO 2026

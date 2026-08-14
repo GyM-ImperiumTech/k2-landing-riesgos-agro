@@ -131,8 +131,12 @@ export function NoticiaHeroCarousel({
               aria-hidden={i !== activo}
               loading={i === 0 ? "eager" : "lazy"}
               className={cn(
-                "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none",
-                i === activo ? "opacity-100" : "opacity-0",
+                // Los collages oficiales son 3 fotos claras en horizontal: a
+                // opacidad plena el texto blanco encima perdía contraste. Se
+                // bajan a 82% sobre el fondo negro, que oscurece parejo sin
+                // apagar la foto.
+                "absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 motion-reduce:transition-none",
+                i === activo ? "opacity-[0.82]" : "opacity-0",
               )}
             />
           ) : null
@@ -143,10 +147,16 @@ export function NoticiaHeroCarousel({
           className="absolute inset-0 transition-colors duration-700 motion-reduce:transition-none"
           style={{ background: `linear-gradient(120deg, ${tone.border}33, transparent 65%)` }}
         />
-        {/* En mobile el degradado solo funde el pie de la banda con el negro
-            del texto; desde md vuelve a ser el velo que hace legible el texto
-            superpuesto. */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent md:bg-gradient-to-r md:from-black md:via-black/85 md:to-black/20" />
+        {/* En mobile el degradado funde el pie de la banda con el negro sobre
+            el que va el texto. Desde md el texto se superpone a la foto, así
+            que el velo negro tiene que ser bastante opaco del lado del texto y
+            desvanecerse hacia la derecha para que la foto siga viéndose. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent md:bg-gradient-to-r md:from-black md:via-black/88 md:to-black/25" />
+        {/* Velo parejo suave: los collages tienen zonas muy claras (cielo,
+            sacos blancos) donde el degradado direccional no alcanza. Solo en
+            mobile: en escritorio el degradado ya cubre el lado del texto y
+            sumar otro velo apagaba la foto de más. */}
+        <div className="absolute inset-0 bg-black/15 md:hidden" />
       </div>
 
       {/* La foto llega de borde a borde, pero el contenido se mantiene dentro
@@ -308,11 +318,16 @@ export function NoticiaHeroCarousel({
                   {/* `thumbnail` si el documento entrega una aparte; si no, la
                       misma imagen principal de la noticia. */}
                   {(it.thumbnail ?? it.imagen) && (
+                    // La miniatura es vertical (3/4) y el collage horizontal
+                    // (16/9): al recortar se conserva la franja CENTRAL, que es
+                    // la foto del medio del collage. Se pierden los laterales a
+                    // propósito — lo importante es que la miniatura se lea
+                    // como una imagen centrada y no como un borde cortado.
                     <img
                       src={it.thumbnail ?? it.imagen}
                       alt=""
                       loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover"
+                      className="absolute inset-0 h-full w-full object-cover object-center"
                     />
                   )}
                   <span className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />

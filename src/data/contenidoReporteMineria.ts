@@ -1,4 +1,12 @@
-import type { NoticiaReporte, PanoramaRiesgoZona, ProyeccionRiesgo, ZonaMinera, ZonaRiesgoActivo } from "@/types/k2";
+import type {
+  LecturaRegionalK2,
+  MetodologiaReporte,
+  NoticiaReporte,
+  PanoramaRiesgoZona,
+  ProyeccionRiesgo,
+  ZonaMinera,
+  ZonaRiesgoActivo,
+} from "@/types/k2";
 import norte1 from "@/assets/noticias/norte-1.jpg";
 import norte2 from "@/assets/noticias/norte-2.jpg";
 import norte3 from "@/assets/noticias/norte-3.jpg";
@@ -477,28 +485,28 @@ export const fuenteZonasRiesgoActivo = "PCM Willaqniki, Defensoría del Pueblo, 
 
 // ============================================================
 // "Proyecciones y recomendaciones": cada proyeccion lleva su nivel de alerta,
-// su probabilidad estimada y la recomendacion que le corresponde.
+// su nivel cualitativo de tendencia y la recomendacion que le corresponde.
 // ============================================================
 export const proyeccionesPorZona: Record<ZonaMinera, ProyeccionRiesgo[]> = {
   norte: [
     {
       ambito: "Pataz (La Libertad)",
       prioridad: "P1",
-      probabilidad: 85,
+      nivel: "CRÍTICA",
       proyeccion: "Continuidad de los ataques de minería ilegal organizada contra instalaciones y personal, con riesgo de escalamiento pese al estado de emergencia prorrogado.",
       recomendacion: "Reforzar el perímetro y el control de accesos con equipos de reacción, y coordinar de forma permanente con la PNP y el Ministerio Público de la jurisdicción.",
     },
     {
       ambito: "Cajamarca (corredor minero)",
       prioridad: "P2",
-      probabilidad: 70,
+      nivel: "ALTA",
       proyeccion: "Paro preventivo de 48 horas con bloqueos parciales en accesos secundarios si no se concreta la mesa de diálogo antes del fin de semana.",
       recomendacion: "Activar el protocolo de rutas alternas y adelantar el abastecimiento de insumos críticos; mantener un canal directo con los dirigentes del comité de lucha.",
     },
     {
       ambito: "Piura (vías de acceso)",
       prioridad: "P3",
-      probabilidad: 55,
+      nivel: "MEDIO-ALTA",
       proyeccion: "Persistencia del robo de combustible en el tramo de menor visibilidad, pese al refuerzo de patrullajes nocturnos de la Policía.",
       recomendacion: "Instalar GPS con alerta de desvío y candados de seguridad en tanques, y evaluar convoyes escoltados para el transporte de combustible.",
     },
@@ -507,21 +515,21 @@ export const proyeccionesPorZona: Record<ZonaMinera, ProyeccionRiesgo[]> = {
     {
       ambito: "Junín (vía nacional)",
       prioridad: "P2",
-      probabilidad: 75,
+      nivel: "ALTA",
       proyeccion: "Bloqueo del único acceso terrestre a la operación por el conflicto de peaje con el gremio de transportistas de carga pesada.",
       recomendacion: "Constituir stock de seguridad de insumos críticos antes de la fecha anunciada y participar en la mesa de trabajo con la concesionaria vial.",
     },
     {
       ambito: "Pasco (fuente de agua)",
       prioridad: "P2",
-      probabilidad: 65,
+      nivel: "ALTA",
       proyeccion: "Escalamiento a medidas de fuerza si la autoridad ambiental no interviene en el reclamo por la presunta afectación de la quebrada.",
       recomendacion: "Documentar el estado actual de los puntos de monitoreo ambiental y proponer un monitoreo participativo del agua con la comunidad.",
     },
     {
       ambito: "Lima (corredor logístico)",
       prioridad: "P3",
-      probabilidad: 60,
+      nivel: "MEDIO-ALTA",
       proyeccion: "Demoras en la cadena logística hacia el puerto por la restricción municipal al tránsito diurno de carga pesada.",
       recomendacion: "Reprogramar las ventanas de despacho al horario permitido y actualizar los contratos de transporte antes del fin del plazo de adecuación.",
     },
@@ -530,23 +538,37 @@ export const proyeccionesPorZona: Record<ZonaMinera, ProyeccionRiesgo[]> = {
     {
       ambito: "Corredor Vial Sur (Puno)",
       prioridad: "P1",
-      probabilidad: 80,
+      nivel: "CRÍTICA",
       proyeccion: "Nuevas movilizaciones y bloqueos en el corredor, arrastradas por los compromisos de inversión social que quedaron pendientes tras las protestas de julio.",
       recomendacion: "Mantener actualizado el mapeo de actores sociales y definir puntos de repliegue seguro para las unidades en tránsito por el corredor.",
     },
     {
       ambito: "Arequipa (valle agrícola)",
       prioridad: "P2",
-      probabilidad: 65,
+      nivel: "ALTA",
       proyeccion: "Tensión creciente con el comité de regantes por la disponibilidad de agua al inicio de la campaña de siembra, en un año de menor precipitación.",
       recomendacion: "Anticipar la participación en la mesa técnica de la autoridad de aguas y transparentar los volúmenes de uso autorizados de la operación.",
     },
     {
       ambito: "Cusco (transporte de insumos)",
       prioridad: "P3",
-      probabilidad: 50,
+      nivel: "MEDIO-ALTA",
       proyeccion: "Asaltos a unidades de carga en los tramos sin cobertura de telefonía móvil, mientras se completa el despliegue de puntos de control de la PNP.",
       recomendacion: "Evaluar escolta para insumos de alto valor y equipar las unidades con comunicación satelital en los tramos sin señal.",
     },
   ],
 };
+
+// ============================================================
+// 02 · LECTURA REGIONAL K2 — pendiente de cargar desde los documentos
+// editoriales (Reporte Norte / Centro / Sur). La sección solo se renderiza
+// para las zonas que ya tengan su lectura, así que dejarlo vacío no rompe
+// nada: no se inventa contenido aquí.
+// ============================================================
+export const lecturaRegionalPorZona: Partial<Record<ZonaMinera, LecturaRegionalK2>> = {};
+
+// ============================================================
+// 07 · METODOLOGÍA Y FUENTES — pendiente de cargar desde los documentos
+// editoriales. Mientras sea `undefined`, la sección no se muestra.
+// ============================================================
+export const metodologiaReporte: MetodologiaReporte | undefined = undefined;

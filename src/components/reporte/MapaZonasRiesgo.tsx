@@ -1,6 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EVENTOS, track } from "@/lib/analytics";
 import { MAP_FILL, MAP_SIN_PARTICIPACION, REPORT_SEVERITY } from "@/lib/reportSeverity";
 import type { Priority, TextoSegmento, ZonaRiesgoActivo } from "@/types/k2";
 import peruMapRaw from "@/assets/peru-map.svg?raw";
@@ -94,7 +96,15 @@ function Cuerpo({ segmentos }: { segmentos: TextoSegmento[] }) {
 
 // Callout: píldora de encabezado (relleno oscuro + borde sólido del color de
 // criticidad) sobre la caja de detalle (fondo negro + borde punteado).
-function Callout({ zona, boxRefs }: { zona: ZonaRiesgoActivo; boxRefs: BoxRefs }) {
+function Callout({
+  zona,
+  boxRefs,
+  zonaReporte,
+}: {
+  zona: ZonaRiesgoActivo;
+  boxRefs: BoxRefs;
+  zonaReporte?: string;
+}) {
   const tone = REPORT_SEVERITY[zona.prioridad];
   return (
     <div ref={(el) => { boxRefs.current[zona.region] = el; }} className="w-full">
@@ -108,7 +118,34 @@ function Callout({ zona, boxRefs }: { zona: ZonaRiesgoActivo; boxRefs: BoxRefs }
         className="mt-2.5 rounded-md border-2 border-dashed bg-black p-3 text-[13px] leading-snug text-white sm:text-sm"
         style={{ borderColor: tone.border }}
       >
+        {/* La amenaza predominante va primero y en versalitas: jerarquía
+            visual para reducir la carga de texto sin recortar contenido. */}
+        {zona.amenaza && (
+          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider" style={{ color: tone.border }}>
+            {zona.amenaza}
+          </p>
+        )}
         <Cuerpo segmentos={zona.cuerpo} />
+        {zona.fuente?.url && (
+          <a
+            href={zona.fuente.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              track(EVENTOS.fuenteClic, {
+                radar: "mapa",
+                zona: zonaReporte,
+                foco: zona.titulo,
+                fuente: zona.fuente?.nombre,
+                url: zona.fuente?.url,
+              })
+            }
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-white/80 underline-offset-4 hover:underline focus-visible:underline"
+          >
+            Ver fuente
+            <ArrowUpRight aria-hidden className="h-3 w-3" />
+          </a>
+        )}
       </div>
     </div>
   );
@@ -157,9 +194,11 @@ function lineaGuia(lado: Lado, pin: { x: number; y: number }, ancla: { x: number
   return `M ${pin.x},${pin.y} L ${trunkX},${pin.y} L ${trunkX},${ancla.y} L ${ancla.x},${ancla.y}`;
 }
 
-export function MapaZonasRiesgo({ zonas, fuente, className }: {
+export function MapaZonasRiesgo({ zonas, fuente, zona: zonaReporte, className }: {
   zonas: ZonaRiesgoActivo[];
   fuente?: string;
+  /** Zona del reporte que muestra el mapa — solo para analítica. */
+  zona?: string;
   className?: string;
 }) {
   const grupos = useMemo(() => ({
@@ -220,7 +259,7 @@ export function MapaZonasRiesgo({ zonas, fuente, className }: {
     <div ref={containerRef} className={cn("relative bg-black p-4 md:p-6", className)}>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,270px)_minmax(0,1fr)_minmax(0,270px)]">
         <div className="flex flex-col justify-center gap-8 md:col-start-1 md:row-start-1">
-          {grupos.left.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} />)}
+          {grupos.left.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} zonaReporte={zonaReporte} />)}
         </div>
 
         <div ref={mapRef} className="relative mx-auto w-full max-w-[420px] self-center md:col-start-2 md:row-start-1">
@@ -250,13 +289,13 @@ export function MapaZonasRiesgo({ zonas, fuente, className }: {
         </div>
 
         <div className="flex flex-col justify-center gap-8 md:col-start-3 md:row-start-1">
-          {grupos.right.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} />)}
+          {grupos.right.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} zonaReporte={zonaReporte} />)}
           <Leyenda />
         </div>
 
         {grupos.bottom.length > 0 && (
           <div className="grid gap-6 sm:grid-cols-2 md:col-span-3 md:row-start-2 md:mx-auto md:w-[560px] md:grid-cols-1">
-            {grupos.bottom.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} />)}
+            {grupos.bottom.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} zonaReporte={zonaReporte} />)}
           </div>
         )}
       </div>

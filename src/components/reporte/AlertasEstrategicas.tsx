@@ -1,32 +1,44 @@
 import { ReportHeading } from "@/components/k2/ReportHeading";
 import { NoticiaHeroCarousel } from "@/components/reporte/NoticiaHeroCarousel";
 import { FullBleed } from "@/components/reporte/FullBleed";
-import type { NoticiaReporte } from "@/types/k2";
+import { ZONA_LABEL } from "@/data/prospectosMineria";
+import type { NoticiaReporte, ZonaMinera } from "@/types/k2";
 
-// "Alertas estratégicas del entorno" — las noticias clave del mes en un hero
-// rotativo: la foto de la alerta activa ocupa todo el cuadro y su detalle
-// completo se lee en el propio slide, sin popup. El encabezado usa el mismo
-// formato que el resto de las secciones, en rojo por ser una alerta.
-export function AlertasEstrategicas({ alertas }: { alertas: NoticiaReporte[] }) {
+/**
+ * 01 · RADAR REGIONAL — las noticias relevantes de la zona en el carrusel
+ * aprobado: la foto de la noticia activa ocupa todo el cuadro y su detalle
+ * completo (más Lectura K2, amenazas y fuente) se lee en el propio slide.
+ * El encabezado va en rojo por tratarse del bloque de alerta.
+ */
+export function AlertasEstrategicas({
+  alertas,
+  zona,
+}: {
+  alertas: NoticiaReporte[];
+  zona?: ZonaMinera;
+}) {
   return (
-    <section className="k2-fade-up">
+    <>
       <ReportHeading
-        lineOne="Alertas estratégicas"
-        lineTwo="del entorno"
+        numero="01"
+        lineOne="Radar Regional"
         align="center"
         tone="alerta"
+        // El conteo sale de los datos, no fijo: si el analista suma o quita
+        // una noticia, la bajada sigue siendo cierta.
+        subtitulo={`${alertas.length} ${
+          alertas.length === 1 ? "noticia relevante" : "noticias relevantes"
+        }${zona ? ` de la ${ZONA_LABEL[zona]}` : " de la zona"}`}
       />
 
-      {/* El conteo sale de los datos, no fijo: si el analista suma o quita una
-          alerta, la bajada sigue siendo cierta. */}
-      <p className="mt-2 text-center text-xs text-muted-foreground">
-        {alertas.length} {alertas.length === 1 ? "acontecimiento relevante" : "acontecimientos relevantes"} de los
-        últimos 30 días cerca de tu operación
-      </p>
-
       <FullBleed>
-        <NoticiaHeroCarousel noticias={alertas} etiqueta="Alertas estratégicas del entorno" />
+        <NoticiaHeroCarousel
+          noticias={alertas}
+          etiqueta="Radar regional"
+          radar="regional"
+          zona={zona}
+        />
       </FullBleed>
-    </section>
+    </>
   );
 }

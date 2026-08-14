@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { COLUMNA_HERO } from "@/components/reporte/FullBleed";
+import { EVENTOS, track } from "@/lib/analytics";
 import { priorityLabel } from "@/lib/labels";
 import { REPORT_SEVERITY } from "@/lib/reportSeverity";
 import type { NoticiaReporte } from "@/types/k2";
@@ -49,19 +50,41 @@ export function NoticiaHeroCarousel({
   intervaloMs = 9000,
   resaltarPalabraClave = false,
   etiqueta,
+  radar,
+  zona,
 }: {
   noticias: NoticiaReporte[];
   intervaloMs?: number;
   resaltarPalabraClave?: boolean;
-  /** Nombre accesible del carrusel, ej. "Alertas estratégicas del entorno". */
+  /** Nombre accesible del carrusel, ej. "Radar regional". */
   etiqueta: string;
+  /** Identifica el carrusel en analítica: "regional" | "internacional". */
+  radar?: string;
+  zona?: string;
 }) {
   const [activo, setActivo] = useState(0);
   const [pausado, setPausado] = useState(false);
   const menosMovimiento = usaMenosMovimiento();
   const total = noticias.length;
 
-  const ir = useCallback((i: number) => setActivo(((i % total) + total) % total), [total]);
+  // `origen` distingue el avance automático del deslizamiento del visitante:
+  // solo lo segundo es una interacción real que interesa medir.
+  const ir = useCallback(
+    (i: number, origen: "manual" | "auto" = "manual") => {
+      const idx = ((i % total) + total) % total;
+      setActivo(idx);
+      if (origen === "manual") {
+        track(EVENTOS.noticiaCambio, {
+          radar,
+          zona,
+          posicion: idx + 1,
+          total,
+          titular: noticias[idx]?.titulo,
+        });
+      }
+    },
+    [total, radar, zona, noticias],
+  );
 
   // Auto-avance: el timeout se recrea con cada slide, así el tiempo de
   // lectura arranca de cero en cada cambio (incluso si fue manual).
@@ -140,8 +163,9 @@ export function NoticiaHeroCarousel({
             >
               {priorityLabel[n.prioridad]}
             </span>
+            {/* Región para el radar regional, país para el internacional. */}
             <span className="text-xs text-white/70">
-              {fmtFecha(n.fecha)}{n.region ? ` · ${n.region}` : ""}
+              {fmtFecha(n.fecha)}{n.region ? ` · ${n.region}` : n.pais ? ` · ${n.pais}` : ""}
             </span>
           </div>
 
@@ -164,7 +188,77 @@ export function NoticiaHeroCarousel({
           {n.detalle && (
             <p className="mt-2.5 text-justify tracking-[-0.01em] text-sm leading-relaxed text-white/75">{n.detalle}</p>
           )}
-          <p className="mt-4 text-xs text-white/55">Fuente: {n.fuente}</p>
+
+          {/* Lectura K2: interpretación propia, marcada con una barra del color
+              de criticidad para separarla del relato de la noticia. */}
+          {n.lecturaK2 && (
+            <div className="mt-4 border-l-2 pl-3.5" style={{ borderColor: tone.border }}>
+              <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: tone.border }}>
+                Lectura K2
+              </p>
+              <p className="mt-1 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/85">
+                {n.lecturaK2}
+              </p>
+            </div>
+          )}
+
+          {n.amenazas && n.amenazas.length > 0 && (
+            <div className="mt-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-white/50">
+                Amenazas predominantes
+              </p>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                {n.amenazas.map((a) => (
+                  <li
+                    key={a}
+                    className="rounded-full border border-white/25 px-2.5 py-0.5 text-[11px] font-medium text-white/80"
+                  >
+                    {a}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Radar internacional: "Qué puede enseñarnos" + patrón. */}
+          {n.queEnsena && (
+            <div className="mt-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-accent/85">Qué puede enseñarnos</p>
+              <p className="mt-1 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/85">
+                {n.queEnsena}
+              </p>
+            </div>
+          )}
+          {n.patron && (
+            <p className="mt-3 text-sm text-white/75">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-white/50">Patrón: </span>
+              {n.patron}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="text-xs text-white/55">Fuente: {n.fuente}</p>
+            {n.url && (
+              <a
+                href={n.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  track(EVENTOS.fuenteClic, {
+                    radar,
+                    zona,
+                    titular: n.titulo,
+                    fuente: n.fuente,
+                    url: n.url,
+                  })
+                }
+                className="group inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-accent underline-offset-4 hover:underline focus-visible:underline"
+              >
+                Ver fuente oficial
+                <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            )}
+          </div>
         </div>
 
         {/* Tira de miniaturas — hace de selector y de indicador de posición. */}
@@ -190,8 +284,15 @@ export function NoticiaHeroCarousel({
                   )}
                   style={esActivo ? { boxShadow: `0 0 0 4px ${t.border}55` } : undefined}
                 >
-                  {it.imagen && (
-                    <img src={it.imagen} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                  {/* `thumbnail` si el documento entrega una aparte; si no, la
+                      misma imagen principal de la noticia. */}
+                  {(it.thumbnail ?? it.imagen) && (
+                    <img
+                      src={it.thumbnail ?? it.imagen}
+                      alt=""
+                      loading="lazy"
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
                   )}
                   <span className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent" />
                   {/* Solo el titular: el detalle completo se lee cuando la

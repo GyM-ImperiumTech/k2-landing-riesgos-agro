@@ -1,18 +1,42 @@
 import { ChevronMark } from "@/components/k2/ChevronMark";
-import k2LogoAsset from "@/assets/k2-logo.png.asset.json";
+// Logo oficial para fondos oscuros, derivado de `LOGOTIPO K2 FONDO NEGRO.png`
+// (el PNG que dejó el usuario en src/assets). Antes se usaba
+// `k2-logo.png.asset.json`, cuya URL (/__l5e/assets-v1/...) solo resuelve
+// dentro de Lovable: fuera de ahí el logo salía roto.
+import k2Logo from "@/assets/k2-logo.png";
 
 // Portada de "Reporte de Riesgo Sectorial" — réplica exacta de la plantilla
 // oficial K2 (título, caja punteada, subtítulo y periodo), con la foto de
 // operación real de fondo oscurecida para que el texto siempre resalte.
-export function PortadaReporte({ backgroundImage, periodo }: { backgroundImage: string; periodo: string }) {
+// Solo cambia el texto de la caja punteada según la zona; la composición
+// visual es la misma para norte, centro y sur.
+export function PortadaReporte({
+  backgroundImage,
+  periodo,
+  ambito,
+}: {
+  backgroundImage: string;
+  periodo: string;
+  /** Ámbito de la caja punteada, ej. "Minería · Zona Norte". */
+  ambito: string;
+}) {
   return (
-    <section className="relative flex min-h-[560px] flex-col justify-end overflow-hidden bg-black px-6 py-12 sm:min-h-[680px] md:min-h-[780px] md:px-10 md:py-16">
-      <img src={backgroundImage} alt="" className="absolute inset-0 h-full w-full object-cover opacity-75" />
+    // El bloque se levanta del borde inferior con más padding abajo que arriba,
+    // para que el título no quede tan pegado al pie de la portada.
+    <section className="relative flex min-h-[560px] flex-col justify-end overflow-hidden bg-black px-6 pb-24 pt-12 sm:min-h-[680px] md:min-h-[780px] md:px-10 md:pb-32 md:pt-16">
+      {/* `object-position` alto: la foto ya viene recortada por debajo de las
+          máscaras, y este encuadre prioriza torsos y armamento sobre las botas. */}
+      <img
+        src={backgroundImage}
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover opacity-75"
+        style={{ objectPosition: "center 25%" }}
+      />
       <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/55 to-black" />
 
-      <img src={k2LogoAsset.url} alt="K2" className="absolute left-6 top-6 h-8 w-auto md:left-10 md:top-8 md:h-10" />
-
       <div className="relative mx-auto w-full max-w-2xl text-center">
+        <img src={k2Logo} alt="K2 Seguridad y Resguardo" className="mx-auto mb-8 h-16 w-auto sm:h-20 md:h-24" />
+
         <h1 className="display-condensed text-4xl leading-[0.95] text-white sm:text-5xl md:text-6xl">
           Reporte de riesgo
         </h1>
@@ -24,7 +48,7 @@ export function PortadaReporte({ backgroundImage, periodo }: { backgroundImage: 
 
         <div className="mx-auto mt-7 inline-block rounded-md border-2 border-dashed border-accent px-5 py-2.5 sm:mt-8">
           <span className="text-sm font-semibold uppercase tracking-[0.15em] text-accent sm:text-base">
-            Sector minero | Perú
+            {ambito}
           </span>
         </div>
 

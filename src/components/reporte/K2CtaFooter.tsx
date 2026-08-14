@@ -2,6 +2,8 @@ import { ArrowRight } from "lucide-react";
 import { FullBleed, COLUMNA_HERO } from "@/components/reporte/FullBleed";
 import { SomosK2Hero } from "@/components/reporte/SomosK2Hero";
 import { ReportCertifications } from "@/components/reporte/ReportBrandFooter";
+import { SeccionReporte } from "@/components/reporte/SeccionReporte";
+import { EVENTOS, track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 const K2_WEBSITE_URL = "https://www.k2.com.pe";
@@ -14,9 +16,9 @@ const K2_WEBSITE_URL = "https://www.k2.com.pe";
 // bloque. Si se meten dentro de un contenedor flex centrado (items-center), el
 // centrado del flex les suma un desplazamiento propio y el bloque termina
 // corrido cientos de px hacia la izquierda.
-export function K2CtaFooter() {
+export function K2CtaFooter({ zona }: { zona?: string }) {
   return (
-    <section className="k2-fade-up">
+    <SeccionReporte id="experiencia-k2" numero="06" nombre="Experiencia K2" zona={zona}>
       {/* Sin encabezado propio: el "+10 Años resguardando la continuidad
           operativa" del slide ya hace de título de la sección. */}
       <FullBleed>
@@ -35,12 +37,13 @@ export function K2CtaFooter() {
           href={K2_WEBSITE_URL}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => track(EVENTOS.ctaK2, { zona, destino: K2_WEBSITE_URL })}
           className="k2-cta-latido group inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-sm font-extrabold uppercase tracking-wide text-background transition-transform hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:px-9 sm:py-4 sm:text-base"
         >
           Conocer más de K2
           <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
         </a>
       </div>
-    </section>
+    </SeccionReporte>
   );
 }

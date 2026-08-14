@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getZonaByUbicacion, ZONA_LABEL } from "@/data/prospectosMineria";
 import { CornerBrackets } from "@/components/k2/CornerBrackets";
-import k2LogoAsset from "@/assets/k2-logo.png.asset.json";
+import k2Logo from "@/assets/k2-logo.png";
 
 export default function SuscribirseMineria() {
   const [nombre, setNombre] = useState("");
@@ -78,7 +78,7 @@ export default function SuscribirseMineria() {
 
       <header className="relative bg-background-elev text-foreground">
         <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7">
-          <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
+          <img src={k2Logo} alt="K2 Seguridad y Resguardo" className="h-11 w-auto md:h-12" />
           <div>
             <span className="eyebrow">Inteligencia de riesgo · Sector minero</span>
             <div className="mt-1.5 text-lg font-semibold text-white">K2 · Reporte de Riesgo Minero</div>

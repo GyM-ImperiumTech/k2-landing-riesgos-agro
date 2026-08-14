@@ -2,74 +2,131 @@ import { cn } from "@/lib/utils";
 import { FullBleed, COLUMNA_HERO } from "@/components/reporte/FullBleed";
 import { MapaZonasRiesgo } from "@/components/reporte/MapaZonasRiesgo";
 import { NoticiaHeroCarousel } from "@/components/reporte/NoticiaHeroCarousel";
-import { PanoramaRiesgo } from "@/components/reporte/PanoramaRiesgo";
 import { AlertasEstrategicas } from "@/components/reporte/AlertasEstrategicas";
+import { LecturaRegional } from "@/components/reporte/LecturaRegional";
 import { ProyeccionesRiesgo } from "@/components/reporte/ProyeccionesRiesgo";
+import { MetodologiaFuentes } from "@/components/reporte/MetodologiaFuentes";
+import { SeccionReporte } from "@/components/reporte/SeccionReporte";
 import { ReportHeading } from "@/components/k2/ReportHeading";
 import {
   noticiasGlobales,
-  panoramaPorZona,
   alertasPorZona,
+  lecturaRegionalPorZona,
+  metodologiaReporte,
   proyeccionesPorZona,
   zonasRiesgoActivo,
   fuenteZonasRiesgoActivo,
 } from "@/data/contenidoReporteMineria";
+import { ZONA_LABEL } from "@/data/prospectosMineria";
 import type { ZonaMinera } from "@/types/k2";
 
+/**
+ * Cuerpo del Reporte de Riesgo Sectorial, en los bloques 01..05 y 07 (el 06,
+ * Experiencia K2, lo aporta `PublicReportShell` a través de `K2CtaFooter`).
+ *
+ * Contenido VARIABLE por zona: radar regional, lectura regional, proyecciones.
+ * Contenido COMÚN a las tres: mapa nacional, radar internacional, metodología.
+ */
 export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
+  const lectura = lecturaRegionalPorZona[zona];
+
   return (
     <>
-      {/* Panorama de Riesgo — resumen ejecutivo + noticia más relevante */}
-      <FullBleed maxWidth={1100}>
-        <PanoramaRiesgo panorama={panoramaPorZona[zona]} />
-      </FullBleed>
+      {/* 01 · RADAR REGIONAL — conserva el carrusel aprobado. */}
+      <SeccionReporte id="radar-regional" numero="01" nombre="Radar regional" zona={zona}>
+        <AlertasEstrategicas alertas={alertasPorZona[zona]} zona={zona} />
+      </SeccionReporte>
 
       <div className="cyan-divider" />
 
-      {/* Alertas estratégicas del entorno — hero rotativo a sangre completa
-          (la seccion maneja su propio FullBleed, no anidar otro aqui). */}
-      <AlertasEstrategicas alertas={alertasPorZona[zona]} />
+      {/* 02 · LECTURA REGIONAL K2 — solo se muestra cuando la zona ya tiene su
+          lectura cargada desde el documento editorial. */}
+      {lectura && (
+        <>
+          <SeccionReporte id="lectura-regional" numero="02" nombre="Lectura regional K2" zona={zona}>
+            <ReportHeading
+              numero="02"
+              lineOne="Lectura Regional K2"
+              subtitulo={`Interpretación consolidada de las señales observadas en la ${ZONA_LABEL[zona]}.`}
+              align="center"
+            />
+            <FullBleed maxWidth={1180}>
+              <LecturaRegional lectura={lectura} />
+            </FullBleed>
+          </SeccionReporte>
 
-      <div className="cyan-divider" />
+          <div className="cyan-divider" />
+        </>
+      )}
 
-      {/* 2 — Zonas de Riesgo Activo (panorama nacional) */}
-      <section className="k2-fade-up">
-        <ReportHeading lineOne="Zonas de Riesgo Activo" lineTwo="a nivel nacional" align="center" />
+      {/* 03 · MAPA DE RIESGO MINERO · PERÚ — panorama nacional (común). */}
+      <SeccionReporte id="mapa-riesgo" numero="03" nombre="Mapa de riesgo minero Perú" zona={zona}>
+        <ReportHeading
+          numero="03"
+          lineOne="Mapa de Riesgo Minero"
+          lineTwo="Perú"
+          subtitulo="Principales focos que estamos observando a nivel nacional."
+          align="center"
+        />
         <FullBleed maxWidth={1280}>
-          <MapaZonasRiesgo zonas={zonasRiesgoActivo} fuente={fuenteZonasRiesgoActivo} />
+          <MapaZonasRiesgo zonas={zonasRiesgoActivo} fuente={fuenteZonasRiesgoActivo} zona={zona} />
         </FullBleed>
-      </section>
+      </SeccionReporte>
 
       <div className="cyan-divider" />
 
-      {/* 3 — ¿Qué está pasando a nivel mundial? */}
-      <section className="k2-fade-up">
-        {/* Encabezado centrado, mismo formato que las demás secciones. */}
+      {/* 04 · RADAR INTERNACIONAL — mismo contenido para las tres zonas. */}
+      <SeccionReporte id="radar-internacional" numero="04" nombre="Radar internacional" zona={zona}>
         <FullBleed>
           <div className={cn(COLUMNA_HERO, "text-center")}>
-            <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" align="center" />
-            <p className="mt-2 text-xs text-muted-foreground">Noticias internacionales con posible impacto en el sector minero.</p>
+            <ReportHeading
+              numero="04"
+              lineOne="Radar Internacional"
+              subtitulo="3 señales globales relevantes para operaciones mineras"
+              align="center"
+            />
           </div>
         </FullBleed>
         <FullBleed>
           <NoticiaHeroCarousel
             noticias={noticiasGlobales}
-            etiqueta="Noticias internacionales"
+            etiqueta="Radar internacional"
+            radar="internacional"
+            zona={zona}
             resaltarPalabraClave
           />
         </FullBleed>
-      </section>
+      </SeccionReporte>
 
       <div className="cyan-divider" />
 
-      {/* 4 — Proyecciones y recomendaciones: una fila por proyección, con su
-          recomendación al costado. */}
-      <section className="k2-fade-up">
-        <ReportHeading lineOne="Proyecciones y" lineTwo="recomendaciones" align="center" />
+      {/* 05 · PROYECCIONES Y RECOMENDACIONES — tendencia + recomendación K2. */}
+      <SeccionReporte id="proyecciones" numero="05" nombre="Proyecciones y recomendaciones" zona={zona}>
+        <ReportHeading
+          numero="05"
+          lineOne="Proyecciones y"
+          lineTwo="recomendaciones"
+          align="center"
+        />
         <FullBleed maxWidth={1180}>
           <ProyeccionesRiesgo proyecciones={proyeccionesPorZona[zona]} />
         </FullBleed>
-      </section>
+      </SeccionReporte>
+
+      {/* 06 · EXPERIENCIA K2 lo renderiza PublicReportShell tras este bloque. */}
+
+      {/* 07 · METODOLOGÍA Y FUENTES — cierre discreto, cuando esté cargada. */}
+      {metodologiaReporte && (
+        <>
+          <div className="cyan-divider" />
+          <SeccionReporte id="metodologia" numero="07" nombre="Metodología y fuentes" zona={zona}>
+            <ReportHeading numero="07" lineOne="Metodología y fuentes" align="center" />
+            <FullBleed maxWidth={1100}>
+              <MetodologiaFuentes metodologia={metodologiaReporte} />
+            </FullBleed>
+          </SeccionReporte>
+        </>
+      )}
     </>
   );
 }

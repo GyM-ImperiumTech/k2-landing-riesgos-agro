@@ -4,14 +4,17 @@ import { Card, CardContent } from "@/components/ui/card";
 import { NoticiasZonaList } from "@/components/reporte/NoticiasZonaList";
 import { PublicReportShell } from "@/components/reporte/PublicReportShell";
 import { PortadaReporte } from "@/components/reporte/PortadaReporte";
-import { ZONA_LABEL, ZONA_REGIONES } from "@/data/prospectosMineria";
-import { trackPageView } from "@/lib/analytics";
+import { ZONA_LABEL } from "@/data/prospectosMineria";
+import { trackVistaReporte } from "@/lib/analytics";
 import type { ZonaMinera } from "@/types/k2";
-// Foto oficial de portada (equipo K2 saliendo del socavón), extraída de la
-// plantilla "REPORTE DE RIESGO - MINERÍA - JUNIO 2026.pdf".
+// Foto oficial de portada (equipo K2 saliendo del socavón), recortada por
+// debajo de las máscaras a partir de `AGENTES PORTADA MINA.png`.
 import portadaBg from "@/assets/portada-mina.jpg";
 
 const ZONAS_VALIDAS: ZonaMinera[] = ["norte", "centro", "sur"];
+
+/** Periodo del reporte — común a las tres zonas. */
+const PERIODO = "Agosto 2026";
 
 function esZonaValida(zona: string | undefined): zona is ZonaMinera {
   return !!zona && (ZONAS_VALIDAS as string[]).includes(zona);
@@ -22,8 +25,9 @@ export default function NoticiasZona() {
   const zonaValida = esZonaValida(zona) ? zona : undefined;
 
   useEffect(() => {
-    trackPageView(`/reporte/zona/${zona ?? ""}`);
-  }, [zona]);
+    if (!zonaValida) return;
+    trackVistaReporte(zonaValida, `/reporte/zona/${zonaValida}`);
+  }, [zonaValida]);
 
   if (!zonaValida) {
     return (
@@ -42,7 +46,15 @@ export default function NoticiasZona() {
     <PublicReportShell
       eyebrow="Inteligencia de riesgo · Sector minero"
       titulo={`K2 · Reporte de Riesgo · ${ZONA_LABEL[zonaValida]}`}
-      portada={<PortadaReporte backgroundImage={portadaBg} periodo="Agosto 2026" />}
+      zona={zonaValida}
+      portada={
+        <PortadaReporte
+          backgroundImage={portadaBg}
+          periodo={PERIODO}
+          // Única diferencia de la portada entre las tres versiones.
+          ambito={`Minería · ${ZONA_LABEL[zonaValida]}`}
+        />
+      }
     >
       <NoticiasZonaList zona={zonaValida} />
     </PublicReportShell>

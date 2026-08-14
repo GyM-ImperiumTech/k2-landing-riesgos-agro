@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { CornerBrackets } from "@/components/k2/CornerBrackets";
 import { K2CtaFooter } from "@/components/reporte/K2CtaFooter";
 import { ReportEmergencyNumbers } from "@/components/reporte/ReportBrandFooter";
-import k2LogoAsset from "@/assets/k2-logo.png.asset.json";
+// Lockup oficial para fondo oscuro (k² + "SEGURIDAD Y RESGUARDO"). Reemplaza
+// a `k2-logo.png.asset.json`, cuya URL solo resolvía dentro de Lovable.
+import k2Logo from "@/assets/k2-logo.png";
 import reporteBg from "@/assets/reporte-bg.jpg";
 
 // Armazon compartido por las plantillas publicas de K2: header con logo +
@@ -13,6 +15,7 @@ export function PublicReportShell({
   titulo,
   subtitulo,
   portada,
+  zona,
   children,
 }: {
   eyebrow: string;
@@ -20,6 +23,8 @@ export function PublicReportShell({
   subtitulo?: ReactNode;
   /** Portada tipo cover (ver PortadaReporte) — se muestra antes del header compacto. */
   portada?: ReactNode;
+  /** Zona del reporte — se propaga al bloque 06 para analítica. */
+  zona?: string;
   children: ReactNode;
 }) {
   return (
@@ -41,7 +46,7 @@ export function PublicReportShell({
       {!portada && (
         <header className="relative bg-background-elev text-foreground">
           <div className="max-w-3xl mx-auto flex items-center gap-4 px-6 py-7 k2-fade-up">
-            <img src={k2LogoAsset.url} alt="K2" className="h-12 w-auto md:h-14" />
+            <img src={k2Logo} alt="K2 Seguridad y Resguardo" className="h-11 w-auto md:h-12" />
             <div>
               <span className="eyebrow">{eyebrow}</span>
               <div className="mt-1.5 text-lg font-semibold text-white">{titulo}</div>
@@ -57,7 +62,8 @@ export function PublicReportShell({
 
         <div className="cyan-divider" />
 
-        <K2CtaFooter />
+        {/* 06 · EXPERIENCIA K2 — bloque institucional. */}
+        <K2CtaFooter zona={zona} />
       </main>
 
       {/* Footer: los números de emergencia cierran la página, a todo el ancho. */}

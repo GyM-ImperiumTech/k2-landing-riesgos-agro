@@ -42,6 +42,7 @@ export function ProyeccionesRiesgo({ proyecciones }: { proyecciones: ProyeccionR
               >
                 <h3 className="text-base font-bold leading-snug text-white sm:text-lg">{p.ambito}</h3>
 
+                {/* Nivel cualitativo — el reporte ya no expresa porcentajes. */}
                 <div className="mt-2.5 flex flex-wrap items-center gap-3">
                   <span
                     className="rounded px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide sm:text-xs"
@@ -49,8 +50,11 @@ export function ProyeccionesRiesgo({ proyecciones }: { proyecciones: ProyeccionR
                   >
                     {ALERTA_LABEL[p.prioridad]}
                   </span>
-                  <span className="text-xl font-extrabold leading-none text-white sm:text-2xl">
-                    {p.probabilidad}% <span className="text-base font-bold sm:text-lg">Prob.</span>
+                  <span
+                    className="text-base font-extrabold uppercase leading-none tracking-wide sm:text-lg"
+                    style={{ color: tone.border }}
+                  >
+                    {p.nivel}
                   </span>
                 </div>
 

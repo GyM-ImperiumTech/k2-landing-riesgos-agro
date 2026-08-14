@@ -9,12 +9,18 @@ import { cn } from "@/lib/utils";
 export function ReportHeading({
   lineOne,
   lineTwo,
+  numero,
+  subtitulo,
   align = "left",
   tone = "accent",
   className,
 }: {
   lineOne: string;
   lineTwo?: string;
+  /** Numero del bloque del reporte, ej. "01". Se muestra como antetitulo. */
+  numero?: string;
+  /** Bajada breve, en gris atenuado y un cuerpo mas chico que el titulo. */
+  subtitulo?: string;
   align?: "left" | "center";
   /** `alerta` pinta la primera linea en rojo critico, para secciones de alerta. */
   tone?: "accent" | "alerta";
@@ -22,9 +28,19 @@ export function ReportHeading({
 }) {
   const centrado = align === "center";
   const esAlerta = tone === "alerta";
+  const colorTono = esAlerta ? REPORT_SEVERITY.P1.border : undefined;
 
   return (
     <div className={cn(centrado && "text-center", className)}>
+      {numero && (
+        <div
+          className={cn("mb-1.5 flex items-center gap-2.5", centrado && "justify-center", !esAlerta && "text-accent")}
+          style={colorTono ? { color: colorTono } : undefined}
+        >
+          <span aria-hidden className="h-px w-7 bg-current opacity-60" />
+          <span className="text-xs font-bold tracking-[0.32em]">{numero}</span>
+        </div>
+      )}
       <h2
         className={cn("text-2xl font-extrabold tracking-tight md:text-3xl", !esAlerta && "text-accent")}
         style={esAlerta ? { color: REPORT_SEVERITY.P1.border } : undefined}
@@ -38,6 +54,7 @@ export function ReportHeading({
           <ChevronMark flip tone={tone} />
         </div>
       )}
+      {subtitulo && <p className="mt-2 text-xs text-muted-foreground sm:text-sm">{subtitulo}</p>}
     </div>
   );
 }

@@ -17,6 +17,13 @@ export function AlertasEstrategicas({ alertas }: { alertas: NoticiaReporte[] }) 
         tone="alerta"
       />
 
+      {/* El conteo sale de los datos, no fijo: si el analista suma o quita una
+          alerta, la bajada sigue siendo cierta. */}
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        {alertas.length} {alertas.length === 1 ? "acontecimiento relevante" : "acontecimientos relevantes"} de los
+        últimos 30 días cerca de tu operación
+      </p>
+
       <FullBleed>
         <NoticiaHeroCarousel noticias={alertas} etiqueta="Alertas estratégicas del entorno" />
       </FullBleed>

@@ -4,6 +4,18 @@ Conjunto de **landings públicas independientes** para la campaña de reportes d
 
 - `npm run dev -- --port <puerto>` — servidor de desarrollo (Vite).
 - `npm run build` — build de producción.
+- `powershell -ExecutionPolicy Bypass -File scripts\publicar-pages.ps1` — publica el sitio en GitHub Pages.
+
+## Publicación: dos repos
+
+- **`josehpcabanillas/K2-Insight-Hub-1` (privado)** — el código, los Word con el contenido editorial y los assets. Es este directorio.
+- **`josehpcabanillas/k2-reportes-mineria` (público)** — SOLO la salida de `dist`. Es lo que sirve GitHub Pages y no lleva código fuente ni documentos. Se reescribe entero en cada despliegue (`push --force`).
+
+Enlaces en vivo: `https://josehpcabanillas.github.io/k2-reportes-mineria/reporte/zona/{norte|centro|sur}`.
+
+Por qué dos repos: Pages solo publica desde repos públicos en el plan gratuito (desde uno privado exige GitHub Pro). Así el enlace se abre sin login —imprescindible para mandarlo por correo— y la fuente queda privada. **Cualquiera con la URL puede ver el reporte**; lo único que se controla es que no se indexe (`<meta name="robots" content="noindex, nofollow">` en index.html + `public/robots.txt`).
+
+Tres detalles del despliegue que no son opcionales: `base` sale de `VITE_BASE` porque el sitio cuelga de `/<repo>/` y no de la raíz; `BrowserRouter` lleva `basename={import.meta.env.BASE_URL}` o ninguna ruta hace match; y cada ruta de la app se publica como carpeta con su propio `index.html`, porque Pages no reescribe rutas y si no `/reporte/zona/norte` devolvería HTTP 404 (el `404.html` renderiza igual, pero el código de estado queda mal en un enlace enviado por correo).
 - `src/pages` — cada landing (rutas definidas en `src/App.tsx`).
 - `src/types/k2.ts` — tipos de dominio (mínimo: `Priority`, `ZonaMinera`, `NoticiaReporte`).
 

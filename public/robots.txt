@@ -1,14 +1,5 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# Los reportes de riesgo se distribuyen por correo a gerentes de operaciones
+# concretos. El enlace debe abrirse sin login, pero el contenido no debe
+# indexarse: lleva nombre de cliente, zonas de operación y niveles de riesgo.
 User-agent: *
-Allow: /
+Disallow: /

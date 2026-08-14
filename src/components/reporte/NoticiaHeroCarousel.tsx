@@ -150,7 +150,12 @@ export function NoticiaHeroCarousel({
           // Sin `items-end` global: el texto se ancla arriba (pegado al título
           // de la sección, con respiro hacia abajo) y solo las miniaturas
           // bajan a la esquina inferior derecha.
-          "relative grid gap-6 py-7 md:min-h-[520px] md:pb-8 md:pt-8 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10",
+          // `grid-cols-1` (= minmax(0,1fr)) no es decorativo: sin él la columna
+          // implícita se dimensiona por el min-content de la tira de miniaturas
+          // (414px con 4 fotos) y en mobile desborda el área de 335px. Al estar
+          // el hero en overflow-hidden eso no genera scroll: RECORTA el borde
+          // derecho (la última miniatura y el filo del texto).
+          "relative grid grid-cols-1 gap-6 py-7 md:min-h-[520px] md:pb-8 md:pt-8 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10",
         )}
       >
         {/* Panel de texto: el detalle completo va aquí, no en un popup. */}
@@ -263,7 +268,7 @@ export function NoticiaHeroCarousel({
         </div>
 
         {/* Tira de miniaturas — hace de selector y de indicador de posición. */}
-        <div className="flex flex-col gap-3 lg:items-end lg:gap-4 lg:self-end">
+        <div className="flex min-w-0 flex-col gap-3 lg:items-end lg:gap-4 lg:self-end">
           {/* En lg la tira baja al final para quedar pegada a la esquina
               inferior derecha, con las flechas encima. */}
           <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0 lg:order-2 lg:gap-3">

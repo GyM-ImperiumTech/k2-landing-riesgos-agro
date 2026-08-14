@@ -271,12 +271,16 @@ export function MapaZonasRiesgo({ zonas, fuente, zona: zonaReporte, className }:
 
   return (
     <div ref={containerRef} className={cn("relative bg-black p-4 md:p-6", className)}>
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,270px)_minmax(0,1fr)_minmax(0,270px)]">
-        <div className="flex flex-col justify-center gap-8 md:col-start-1 md:row-start-1">
+      {/* El reparto en 3 columnas arranca en `lg`, no en `md`: a 768px las dos
+          columnas de callouts se llevan 270px cada una y a la silueta le
+          quedaban 132px de ancho (medido) — un sello diminuto entre dos muros
+          de texto. En tablet se apila y el mapa se ve completo. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,270px)_minmax(0,1fr)_minmax(0,270px)]">
+        <div className="flex flex-col justify-center gap-8 lg:col-start-1 lg:row-start-1">
           {grupos.left.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} zonaReporte={zonaReporte} />)}
         </div>
 
-        <div ref={mapRef} className="relative mx-auto w-full max-w-[420px] self-center md:col-start-2 md:row-start-1">
+        <div ref={mapRef} className="relative mx-auto w-full max-w-[420px] self-center lg:col-start-2 lg:row-start-1">
           <svg
             viewBox={`${MAPA_VB.x} ${MAPA_VB.y} ${MAPA_VB.w} ${MAPA_VB.h}`}
             role="img"
@@ -302,13 +306,13 @@ export function MapaZonasRiesgo({ zonas, fuente, zona: zonaReporte, className }:
           })}
         </div>
 
-        <div className="flex flex-col justify-center gap-8 md:col-start-3 md:row-start-1">
+        <div className="flex flex-col justify-center gap-8 lg:col-start-3 lg:row-start-1">
           {grupos.right.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} zonaReporte={zonaReporte} />)}
           <Leyenda />
         </div>
 
         {grupos.bottom.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 md:col-span-3 md:row-start-2 md:mx-auto md:w-[560px] md:grid-cols-1">
+          <div className="grid gap-6 sm:grid-cols-2 lg:col-span-3 lg:row-start-2 lg:mx-auto lg:w-[560px] lg:grid-cols-1">
             {grupos.bottom.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} zonaReporte={zonaReporte} />)}
           </div>
         )}
@@ -318,10 +322,11 @@ export function MapaZonasRiesgo({ zonas, fuente, zona: zonaReporte, className }:
         <p className="relative mt-6 text-xs italic text-muted-foreground">Fuente: {fuente}</p>
       )}
 
-      {/* Líneas guía: solo en escritorio — en mobile todo se apila en una
-          columna y conectar las cajas al mapa no aportaría nada. */}
+      {/* Líneas guía: solo desde `lg`, el mismo umbral en el que las cajas
+          rodean al mapa. En mobile y tablet todo se apila en una columna y
+          conectar las cajas al mapa no aportaría nada. */}
       <svg
-        className="pointer-events-none absolute inset-0 hidden md:block"
+        className="pointer-events-none absolute inset-0 hidden lg:block"
         width={overlay.w}
         height={overlay.h}
         viewBox={`0 0 ${overlay.w} ${overlay.h}`}

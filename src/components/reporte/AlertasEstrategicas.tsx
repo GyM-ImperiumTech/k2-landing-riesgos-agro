@@ -1,4 +1,5 @@
 import { NoticiaHeroCarousel } from "@/components/reporte/NoticiaHeroCarousel";
+import { FullBleed } from "@/components/reporte/FullBleed";
 import type { NoticiaReporte } from "@/types/k2";
 
 // Banda de título roja con sirena, como en la plantilla oficial.
@@ -35,9 +36,9 @@ export function AlertasEstrategicas({ alertas }: { alertas: NoticiaReporte[] }) 
         </h2>
       </div>
 
-      <div className="mt-5">
+      <FullBleed>
         <NoticiaHeroCarousel noticias={alertas} etiqueta="Alertas estratégicas del entorno" />
-      </div>
+      </FullBleed>
     </section>
   );
 }

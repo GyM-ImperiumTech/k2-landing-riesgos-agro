@@ -79,7 +79,7 @@ export function NoticiaHeroCarousel({
       role="group"
       aria-roledescription="carrusel"
       aria-label={etiqueta}
-      className="relative overflow-hidden rounded-lg border border-border/40 bg-black"
+      className="relative overflow-hidden bg-black"
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
       onFocusCapture={() => setPausado(true)}
@@ -114,7 +114,12 @@ export function NoticiaHeroCarousel({
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/35 md:bg-gradient-to-r md:from-black md:via-black/85 md:to-black/20" />
 
-      <div className="relative grid gap-6 p-5 sm:p-7 md:min-h-[520px] md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8 md:p-10">
+      {/* La foto llega de borde a borde, pero el contenido se mantiene dentro
+          de una columna centrada con margenes laterales. */}
+      {/* El reparto en 2 columnas arranca en lg: a 768px las miniaturas se
+          llevaban tanto ancho que el texto quedaba en una columna de ~164px,
+          así que en tablet el contenido se apila. */}
+      <div className="relative mx-auto grid max-w-[1280px] gap-6 px-5 py-7 sm:px-7 md:min-h-[520px] md:px-10 md:py-12 lg:min-h-[600px] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-10 lg:px-12">
         {/* Panel de texto: el detalle completo va aquí, no en un popup. */}
         <div key={activo} className="max-w-xl animate-in fade-in duration-500 motion-reduce:animate-none">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -139,17 +144,8 @@ export function NoticiaHeroCarousel({
         </div>
 
         {/* Tira de miniaturas — hace de selector y de indicador de posición. */}
-        <div className="flex items-center gap-3 md:flex-col md:items-stretch">
-          <button
-            type="button"
-            aria-label="Noticia anterior"
-            onClick={() => ir(activo - 1)}
-            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/15 md:inline-flex md:self-center"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <div className="-mx-1 flex flex-1 gap-2.5 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-none md:overflow-visible md:px-0 md:pb-0">
+        <div className="flex flex-col gap-3 lg:items-end lg:gap-4">
+          <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0 lg:gap-3">
             {noticias.map((it, i) => {
               const t = REPORT_SEVERITY[it.prioridad];
               const esActivo = i === activo;
@@ -161,9 +157,9 @@ export function NoticiaHeroCarousel({
                   aria-current={esActivo}
                   aria-label={`Ver: ${it.titulo}`}
                   className={cn(
-                    "group relative aspect-[3/4] w-[74px] shrink-0 overflow-hidden rounded-md transition-all duration-300 sm:w-[86px] md:w-[104px]",
+                    "group relative aspect-[3/4] w-[74px] shrink-0 overflow-hidden rounded-md transition-all duration-300 sm:w-[86px] lg:w-[112px]",
                     esActivo
-                      ? "ring-2 ring-white md:scale-105"
+                      ? "ring-2 ring-white lg:scale-105"
                       : "opacity-60 hover:opacity-100 focus-visible:opacity-100",
                   )}
                   style={esActivo ? { boxShadow: `0 0 0 4px ${t.border}55` } : undefined}
@@ -180,14 +176,26 @@ export function NoticiaHeroCarousel({
             })}
           </div>
 
-          <button
-            type="button"
-            aria-label="Noticia siguiente"
-            onClick={() => ir(activo + 1)}
-            className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/15 md:inline-flex md:self-center"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+          {/* Flechas juntas bajo la tira: en mobile basta con tocar las
+              miniaturas, así que se ocultan. */}
+          <div className="hidden gap-2 md:flex">
+            <button
+              type="button"
+              aria-label="Noticia anterior"
+              onClick={() => ir(activo - 1)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/15"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Noticia siguiente"
+              onClick={() => ir(activo + 1)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white/15"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { FullBleed } from "@/components/reporte/FullBleed";
 import { MapaZonasRiesgo } from "@/components/reporte/MapaZonasRiesgo";
 import { NoticiaHeroCarousel } from "@/components/reporte/NoticiaHeroCarousel";
 import { PanoramaRiesgo } from "@/components/reporte/PanoramaRiesgo";
@@ -15,17 +15,6 @@ import {
 } from "@/data/contenidoReporteMineria";
 import type { ZonaMinera } from "@/types/k2";
 
-// Rompe el ancho limitado de la columna de contenido (max-w-3xl) sin llegar
-// a ocupar toda la pantalla en monitores grandes — evita que el mapa o los
-// bloques de noticias se vean desproporcionados.
-function FullBleed({ children, maxWidth }: { children: ReactNode; maxWidth: number }) {
-  return (
-    <div className="relative left-1/2 mt-4 -translate-x-1/2" style={{ width: "100vw", maxWidth }}>
-      {children}
-    </div>
-  );
-}
-
 export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
   return (
     <>
@@ -36,10 +25,9 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
 
       <div className="cyan-divider" />
 
-      {/* Alertas estratégicas del entorno — 4 noticias clave del mes */}
-      <FullBleed maxWidth={1100}>
-        <AlertasEstrategicas alertas={alertasPorZona[zona]} />
-      </FullBleed>
+      {/* Alertas estratégicas del entorno — hero rotativo a sangre completa
+          (la seccion maneja su propio FullBleed, no anidar otro aqui). */}
+      <AlertasEstrategicas alertas={alertasPorZona[zona]} />
 
       <div className="cyan-divider" />
 
@@ -57,7 +45,7 @@ export function NoticiasZonaList({ zona }: { zona: ZonaMinera }) {
       <section className="k2-fade-up">
         <ReportHeading lineOne="¿Qué está pasando" lineTwo="a nivel mundial?" />
         <p className="mt-2 text-xs text-muted-foreground">Noticias internacionales con posible impacto en el sector minero.</p>
-        <FullBleed maxWidth={1100}>
+        <FullBleed>
           <NoticiaHeroCarousel
             noticias={noticiasGlobales}
             etiqueta="Noticias internacionales"

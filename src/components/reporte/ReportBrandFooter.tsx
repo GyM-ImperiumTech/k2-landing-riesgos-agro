@@ -49,11 +49,17 @@ export function ReportCertifications() {
 // que no se pueden recrear con texto.
 export function ReportEmergencyNumbers() {
   return (
-    <img
-      src={numerosEmergencia}
-      alt="Números de emergencia: PNP 105, Policía de Carreteras 110, Bomberos 116, SAMU 106, EsSalud 117, Defensa Civil 115, MTC 119"
-      className="mx-auto h-auto w-full max-w-[973px]"
-    />
+    // Es un mapa de bits de 973x154: a ancho completo en un teléfono de 360px
+    // queda en 57px de alto y los números no se leen. Como no refluye, en
+    // mobile se muestra a un tamaño legible dentro de un contenedor que se
+    // desliza en horizontal; desde `md` entra completo y el scroll desaparece.
+    <div className="-mx-1 overflow-x-auto px-1 md:mx-0 md:overflow-visible md:px-0">
+      <img
+        src={numerosEmergencia}
+        alt="Números de emergencia: PNP 105, Policía de Carreteras 110, Bomberos 116, SAMU 106, EsSalud 117, Defensa Civil 115, MTC 119"
+        className="mx-auto h-auto w-[720px] max-w-none md:w-full md:max-w-[973px]"
+      />
+    </div>
   );
 }
 

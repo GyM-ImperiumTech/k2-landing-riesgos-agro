@@ -6,7 +6,9 @@ import type { ReactNode } from "react";
  * izquierdo — si se duplican estos valores a mano, los títulos se desalinean
  * respecto al texto del hero.
  */
-export const COLUMNA_HERO = "mx-auto w-full max-w-[1280px] px-5 sm:px-7 md:px-10 lg:px-12";
+// El padding base es 24px, no 20: en un teléfono de 360px, 20px dejaba el texto
+// visualmente pegado al borde. De `sm` en adelante los valores no cambian.
+export const COLUMNA_HERO = "mx-auto w-full max-w-[1280px] px-6 sm:px-7 md:px-10 lg:px-12";
 
 /**
  * Rompe el ancho limitado de la columna de contenido (max-w-3xl) para que un

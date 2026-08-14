@@ -33,10 +33,16 @@ export function SomosK2Hero({
     // Por debajo de lg no hay altura suficiente para superponer el texto, así
     // que la foto va en su proporción natural y el texto debajo, sobre negro.
     <div className="relative overflow-hidden bg-black lg:aspect-[1600/575]">
+      {/* La foto es panorámica (1600x575). Mostrada a ancho completo en un
+          teléfono quedaba en una franja de ~130px de alto: se veía como un
+          recorte accidental, no como una foto. En mobile se le da una caja 4/3
+          y se encuadra al 70% horizontal, que es donde está el agente
+          (verificado rasterizando el recorte real). Desde `lg` no se recorta
+          nada: el bloque toma la proporción de la foto. */}
       <img
         src={somosK2}
         alt=""
-        className="block w-full lg:absolute lg:inset-0 lg:h-full lg:object-cover lg:object-right"
+        className="block aspect-[4/3] w-full object-cover object-[70%_center] sm:aspect-[2/1] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:object-right"
       />
       {/* El degradado solo hace falta donde el texto va encima de la foto. */}
       <div className="absolute inset-0 hidden bg-gradient-to-r from-black via-black/85 to-transparent lg:block" />
@@ -48,8 +54,13 @@ export function SomosK2Hero({
           <SomosParteGrupoHng className="h-11 w-auto opacity-95 sm:h-12 md:h-14" />
         </div>
 
-        <div className="mt-6 max-w-xl md:mt-4">
-          <div className="flex items-end gap-4 sm:gap-5">
+        {/* En mobile la composición va centrada: cifra, título, párrafo y CTA
+            sobre un mismo eje. Alineado a la izquierda y justificado, el
+            párrafo abría huecos entre palabras y el botón quedaba descolgado
+            bajo un bloque de texto irregular. Desde `lg` vuelve a alinearse a
+            la izquierda, que es como se superpone sobre la foto. */}
+        <div className="mt-6 max-w-xl text-center md:mt-4 lg:text-left">
+          <div className="flex items-end justify-center gap-4 sm:gap-5 lg:justify-start">
             {cifra && (
               <div className="shrink-0 text-center leading-none">
                 <div className="text-5xl font-extrabold text-accent sm:text-6xl md:text-7xl">{cifra}</div>
@@ -59,7 +70,7 @@ export function SomosK2Hero({
             <h3 className="text-2xl font-semibold leading-[1.15] text-white sm:text-3xl md:text-4xl">{resto}</h3>
           </div>
 
-          <p className="mt-6 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/90 sm:text-base">
+          <p className="mt-6 text-sm leading-[1.7] text-white/90 sm:text-base lg:text-justify lg:leading-relaxed lg:tracking-[-0.01em]">
             {texto}
           </p>
 

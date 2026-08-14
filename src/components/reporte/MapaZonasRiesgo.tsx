@@ -275,12 +275,19 @@ export function MapaZonasRiesgo({ zonas, fuente, zona: zonaReporte, className }:
           columnas de callouts se llevan 270px cada una y a la silueta le
           quedaban 132px de ancho (medido) — un sello diminuto entre dos muros
           de texto. En tablet se apila y el mapa se ve completo. */}
+      {/* Orden en una columna (mobile/tablet): primero el mapa, después todas
+          las tarjetas y al final la leyenda. Sin esto el orden lo dictaba el
+          DOM pensado para escritorio y la leyenda aparecía en medio de las
+          tarjetas. Se resuelve con `order`, que solo actúa mientras la grilla
+          es de una columna; desde `lg` mandan `col-start`/`row-start`. */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,270px)_minmax(0,1fr)_minmax(0,270px)]">
-        <div className="flex flex-col justify-center gap-8 lg:col-start-1 lg:row-start-1">
+        <div className="order-2 flex flex-col justify-center gap-8 lg:col-start-1 lg:row-start-1">
           {grupos.left.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} zonaReporte={zonaReporte} />)}
         </div>
 
-        <div ref={mapRef} className="relative mx-auto w-full max-w-[420px] self-center lg:col-start-2 lg:row-start-1">
+        {/* En mobile el mapa se achica: a ancho completo competía con las
+            tarjetas, que son lo que de verdad se lee. */}
+        <div ref={mapRef} className="order-1 relative mx-auto w-full max-w-[250px] self-center sm:max-w-[340px] lg:order-none lg:col-start-2 lg:row-start-1 lg:max-w-[420px]">
           <svg
             viewBox={`${MAPA_VB.x} ${MAPA_VB.y} ${MAPA_VB.w} ${MAPA_VB.h}`}
             role="img"
@@ -306,16 +313,28 @@ export function MapaZonasRiesgo({ zonas, fuente, zona: zonaReporte, className }:
           })}
         </div>
 
-        <div className="flex flex-col justify-center gap-8 lg:col-start-3 lg:row-start-1">
+        <div className="order-3 flex flex-col justify-center gap-8 lg:col-start-3 lg:row-start-1">
           {grupos.right.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} zonaReporte={zonaReporte} />)}
-          <Leyenda />
+          {/* En escritorio la leyenda cierra esta columna, como estaba
+              aprobado. En una columna se oculta y se muestra la copia de
+              abajo — es la única forma de que quede DESPUÉS de las tarjetas
+              inferiores sin mover la composición de escritorio (dos elementos
+              no pueden ocupar la misma celda de la grilla). Solo una de las dos
+              se renderiza en cada ancho, así que no hay duplicado accesible. */}
+          <div className="hidden lg:block">
+            <Leyenda />
+          </div>
         </div>
 
         {grupos.bottom.length > 0 && (
-          <div className="grid gap-6 sm:grid-cols-2 lg:col-span-3 lg:row-start-2 lg:mx-auto lg:w-[560px] lg:grid-cols-1">
+          <div className="order-4 grid gap-6 sm:grid-cols-2 lg:col-span-3 lg:row-start-2 lg:mx-auto lg:w-[560px] lg:grid-cols-1">
             {grupos.bottom.map((z) => <Callout key={z.region} zona={z} boxRefs={boxRefs} zonaReporte={zonaReporte} />)}
           </div>
         )}
+
+        <div className="order-5 lg:hidden">
+          <Leyenda />
+        </div>
       </div>
 
       {fuente && (

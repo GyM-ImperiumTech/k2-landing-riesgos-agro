@@ -113,30 +113,41 @@ export function NoticiaHeroCarousel({
         if (e.key === "ArrowLeft") { e.preventDefault(); ir(activo - 1); }
       }}
     >
-      {/* Capas de fondo: una por noticia, sólo la activa a opacidad 1 — el
-          navegador interpola la opacidad y produce el crossfade. */}
-      {noticias.map((it, i) => (
-        it.imagen ? (
-          <img
-            key={i}
-            src={it.imagen}
-            alt=""
-            aria-hidden={i !== activo}
-            loading={i === 0 ? "eager" : "lazy"}
-            className={cn(
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none",
-              i === activo ? "opacity-100" : "opacity-0",
-            )}
-          />
-        ) : null
-      ))}
+      {/* En mobile la foto NO va detrás del texto: ocupa una banda propia
+          arriba y el texto queda debajo sobre negro. Superponerlos en 360px
+          obliga a oscurecer tanto la imagen que ni se ve la foto ni se lee
+          cómodo el texto — con 4 párrafos encima era el problema real de
+          legibilidad. Desde `md` hay ancho de sobra y vuelve la composición
+          aprobada: la foto a sangre completa con el texto encima. */}
+      <div className="relative aspect-[16/10] sm:aspect-[2/1] md:absolute md:inset-0 md:aspect-auto">
+        {/* Capas de fondo: una por noticia, sólo la activa a opacidad 1 — el
+            navegador interpola la opacidad y produce el crossfade. */}
+        {noticias.map((it, i) => (
+          it.imagen ? (
+            <img
+              key={i}
+              src={it.imagen}
+              alt=""
+              aria-hidden={i !== activo}
+              loading={i === 0 ? "eager" : "lazy"}
+              className={cn(
+                "absolute inset-0 h-full w-full object-cover transition-opacity duration-700 motion-reduce:transition-none",
+                i === activo ? "opacity-100" : "opacity-0",
+              )}
+            />
+          ) : null
+        ))}
 
-      {/* Tinte del color de criticidad + degradado oscuro para legibilidad. */}
-      <div
-        className="absolute inset-0 transition-colors duration-700 motion-reduce:transition-none"
-        style={{ background: `linear-gradient(120deg, ${tone.border}33, transparent 65%)` }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/35 md:bg-gradient-to-r md:from-black md:via-black/85 md:to-black/20" />
+        {/* Tinte del color de criticidad + degradado oscuro para legibilidad. */}
+        <div
+          className="absolute inset-0 transition-colors duration-700 motion-reduce:transition-none"
+          style={{ background: `linear-gradient(120deg, ${tone.border}33, transparent 65%)` }}
+        />
+        {/* En mobile el degradado solo funde el pie de la banda con el negro
+            del texto; desde md vuelve a ser el velo que hace legible el texto
+            superpuesto. */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent md:bg-gradient-to-r md:from-black md:via-black/85 md:to-black/20" />
+      </div>
 
       {/* La foto llega de borde a borde, pero el contenido se mantiene dentro
           de COLUMNA_HERO — la misma que usa el encabezado de la sección, para
@@ -190,9 +201,13 @@ export function NoticiaHeroCarousel({
               quiere guiones de corte). Para que el justificado no abra huecos
               entre palabras se compacta el entreletrado un -0.01em, que entran
               mas caracteres por linea y el reparto de espacio es menor. */}
-          <p className="mt-3.5 text-justify tracking-[-0.01em] text-sm leading-relaxed text-white/95 sm:text-base">{n.resumen}</p>
+          {/* Justificado SOLO desde sm. En una columna de 360px el justificado
+              abre huecos enormes entre palabras (se ve en el reporte publicado),
+              y el entreletrado negativo que lo compensaba aprieta demasiado la
+              lectura en pantalla chica. */}
+          <p className="mt-3.5 text-left text-sm leading-[1.7] text-white/95 sm:text-justify sm:text-base sm:leading-relaxed sm:tracking-[-0.01em]">{n.resumen}</p>
           {n.detalle && (
-            <p className="mt-2.5 text-justify tracking-[-0.01em] text-sm leading-relaxed text-white/75">{n.detalle}</p>
+            <p className="mt-3 text-left text-sm leading-[1.7] text-white/75 sm:mt-2.5 sm:text-justify sm:leading-relaxed sm:tracking-[-0.01em]">{n.detalle}</p>
           )}
 
           {/* Lectura K2: interpretación propia, marcada con una barra del color
@@ -202,7 +217,7 @@ export function NoticiaHeroCarousel({
               <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: tone.border }}>
                 Lectura K2
               </p>
-              <p className="mt-1 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/85">
+              <p className="mt-1 text-left text-sm leading-[1.7] text-white/85 sm:text-justify sm:leading-relaxed sm:tracking-[-0.01em]">
                 {n.lecturaK2}
               </p>
             </div>
@@ -230,7 +245,7 @@ export function NoticiaHeroCarousel({
           {n.queEnsena && (
             <div className="mt-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-accent/85">Qué puede enseñarnos</p>
-              <p className="mt-1 text-justify text-sm leading-relaxed tracking-[-0.01em] text-white/85">
+              <p className="mt-1 text-left text-sm leading-[1.7] text-white/85 sm:text-justify sm:leading-relaxed sm:tracking-[-0.01em]">
                 {n.queEnsena}
               </p>
             </div>

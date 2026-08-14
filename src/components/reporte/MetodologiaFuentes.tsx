@@ -44,7 +44,7 @@ export function MetodologiaFuentes({ metodologia }: { metodologia: MetodologiaRe
 
       <div className="mt-6 space-y-3 border-t border-border/40 pt-5">
         {metodologia.notas.map((n) => (
-          <p key={n} className="text-justify text-xs leading-relaxed tracking-[-0.01em] text-muted-foreground">
+          <p key={n} className="text-left text-xs leading-[1.7] text-muted-foreground sm:text-justify sm:leading-relaxed sm:tracking-[-0.01em]">
             {n}
           </p>
         ))}

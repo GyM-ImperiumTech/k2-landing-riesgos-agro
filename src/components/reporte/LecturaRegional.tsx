@@ -36,14 +36,23 @@ export function LecturaRegional({ lectura }: { lectura: LecturaRegionalK2 }) {
       {lectura.senales.length > 0 && (
         <div className="mt-7 rounded-lg border border-accent/35 bg-accent/[0.06] p-5">
           <p className="eyebrow">Señales a observar este mes</p>
-          {/* Secuencia en una sola línea lógica: en pantallas chicas envuelve
-              y las flechas siguen indicando el orden de lectura. */}
-          <ol className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-2">
+          {/* Dos formas según el ancho. En mobile la secuencia con flechas se
+              rompía en cualquier punto y quedaba como un bloque de texto sin
+              jerarquía: ahí va como lista numerada, un elemento por renglón.
+              Desde `md` vuelve la secuencia horizontal, donde las flechas sí se
+              leen como orden porque entran en una o dos líneas limpias. */}
+          <ol className="mt-3 flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-center md:gap-x-1.5 md:gap-y-2">
             {lectura.senales.map((s, i) => (
-              <li key={s} className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold text-white sm:text-base">{s}</span>
+              <li key={s} className="flex items-start gap-2.5 md:items-center md:gap-1.5">
+                <span
+                  aria-hidden
+                  className="mt-px inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-accent/50 text-[10px] font-bold text-accent md:hidden"
+                >
+                  {i + 1}
+                </span>
+                <span className="text-sm font-semibold leading-snug text-white sm:text-base">{s}</span>
                 {i < lectura.senales.length - 1 && (
-                  <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-accent" />
+                  <ChevronRight aria-hidden className="hidden h-4 w-4 shrink-0 text-accent md:block" />
                 )}
               </li>
             ))}

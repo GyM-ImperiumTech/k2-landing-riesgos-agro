@@ -1,6 +1,6 @@
-# Publica el sitio compilado en el repo PUBLICO josehpcabanillas/k2-reportes-mineria,
+# Publica el sitio compilado en el repo PUBLICO GyM-ImperiumTech/k2-reportes-mineria,
 # que es el que sirve GitHub Pages. El codigo fuente NO se publica: vive en el
-# repo privado K2-Insight-Hub-1.
+# repo privado k2-landing-riesgos, en la misma organizacion.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\publicar-pages.ps1
 #
@@ -9,7 +9,7 @@
 # transforma en C:/Program Files/Git/k2-reportes-mineria/) y el sitio sale roto.
 $ErrorActionPreference = "Stop"
 
-$REPO = "https://github.com/josehpcabanillas/k2-reportes-mineria.git"
+$REPO = "https://github.com/GyM-ImperiumTech/k2-reportes-mineria.git"
 $BASE = "/k2-reportes-mineria/"
 $raiz = Split-Path -Parent $PSScriptRoot
 $trabajo = Join-Path $env:TEMP "k2-pages-deploy"
@@ -54,6 +54,6 @@ git push -q --force origin main
 
 Write-Output ""
 Write-Output "Publicado. Tarda ~1 minuto en propagarse:"
-Write-Output "  https://josehpcabanillas.github.io/k2-reportes-mineria/reporte/zona/norte"
-Write-Output "  https://josehpcabanillas.github.io/k2-reportes-mineria/reporte/zona/centro"
-Write-Output "  https://josehpcabanillas.github.io/k2-reportes-mineria/reporte/zona/sur"
+Write-Output "  https://gym-imperiumtech.github.io/k2-reportes-mineria/reporte/zona/norte"
+Write-Output "  https://gym-imperiumtech.github.io/k2-reportes-mineria/reporte/zona/centro"
+Write-Output "  https://gym-imperiumtech.github.io/k2-reportes-mineria/reporte/zona/sur"

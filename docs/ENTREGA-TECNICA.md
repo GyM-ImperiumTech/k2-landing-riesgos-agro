@@ -14,7 +14,7 @@ de operaciones. No hay login, no hay backend: son páginas estáticas.
 | | Repositorio | Contiene |
 |---|---|---|
 | Fuente | `GyM-ImperiumTech/k2-landing-riesgos` (**privado**) | Código, contenido editorial, imágenes |
-| Sitio | `josehpcabanillas/k2-reportes-mineria` (**público**) | Solo la salida de `npm run build` |
+| Sitio | `GyM-ImperiumTech/k2-reportes-mineria` (**público**) | Solo la salida de `npm run build` |
 
 GitHub Pages publica desde el repo público. El repo del sitio **se reescribe
 entero en cada despliegue** (`git push --force`): no edites nada ahí a mano, se
@@ -22,9 +22,9 @@ pierde en el siguiente deploy.
 
 URLs actuales:
 
-- https://josehpcabanillas.github.io/k2-reportes-mineria/reporte/zona/norte
-- https://josehpcabanillas.github.io/k2-reportes-mineria/reporte/zona/centro
-- https://josehpcabanillas.github.io/k2-reportes-mineria/reporte/zona/sur
+- https://gym-imperiumtech.github.io/k2-reportes-mineria/reporte/zona/norte
+- https://gym-imperiumtech.github.io/k2-reportes-mineria/reporte/zona/centro
+- https://gym-imperiumtech.github.io/k2-reportes-mineria/reporte/zona/sur
 
 Otras rutas ya publicadas, pendientes de rediseño: `/reporte/noticia/:zona`,
 `/reporte/casos-exito/:zona`, `/suscribirse-mineria`.
@@ -108,7 +108,7 @@ Objetivo: que la URL sea de K2 y no diga `github.io`. Por ejemplo
 `https://reportes.k2.com.pe/reporte/zona/norte`.
 
 1. **DNS**: crear un registro `CNAME` para `reportes` (o el subdominio que se
-   elija) apuntando a `josehpcabanillas.github.io`.
+   elija) apuntando a `gym-imperiumtech.github.io`.
 2. **Repo público**: en `Settings → Pages → Custom domain`, escribir
    `reportes.k2.com.pe` y guardar. Marcar **Enforce HTTPS** cuando GitHub
    termine de emitir el certificado (tarda unos minutos).

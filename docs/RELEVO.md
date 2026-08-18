@@ -123,9 +123,9 @@ powershell -ExecutionPolicy Bypass -File scripts\publicar-pages.ps1
 Desde **PowerShell, no Git Bash** (Bash convierte los valores que empiezan con `/` en rutas de
 Windows y el sitio sale roto sin error visible).
 
-El script hace `push --force` a **`josehpcabanillas/k2-reportes-mineria`**, que es un
-repositorio aparte con solo el build. Hace falta permiso de escritura ahí: no lo da el rol en
-esta organización. Si el push falla con 403, es eso.
+El script hace `push --force` a **`GyM-ImperiumTech/k2-reportes-mineria`**, un repositorio
+aparte de la misma organización que contiene solo el build. Hace falta permiso de escritura ahí;
+si el push falla con 403, es eso: pedir acceso a ese repo.
 
 ---
 
@@ -135,8 +135,8 @@ esta organización. Si el push falla con 403, es eso.
    La clave del bundle es la *publishable*: la protección depende enteramente de esas
    políticas. Es el único punto con implicancia de seguridad abierto.
 2. **Mover el sitio al estándar del equipo** (EC2 `k2-leads-app` + vhost de nginx en un
-   subdominio de `k2.com.pe`). Mientras siga en GitHub Pages hay dos repos que mantener, uno
-   de ellos personal.
+   subdominio de `k2.com.pe`). Mientras siga en GitHub Pages hay dos repos que mantener y la
+   URL lleva `github.io`.
 3. **Desarrollar las piezas 2, 3 y 4** de la secuencia de correos. Hoy son rutas con un diseño
    heredado; no enviarlas por correo así.
 4. **Asignar los IDs de GA4/GTM.**

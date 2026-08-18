@@ -9,9 +9,9 @@ Conjunto de **landings públicas independientes** para la campaña de reportes d
 ## Publicación: dos repos
 
 - **`GyM-ImperiumTech/k2-landing-riesgos` (privado)** — el código, los Word con el contenido editorial y los assets. Es este directorio. Vive en la organización del grupo, junto al resto de las landings; el repo personal `josehpcabanillas/K2-Insight-Hub-1` quedó archivado el 18-ago-2026 apuntando aquí.
-- **`josehpcabanillas/k2-reportes-mineria` (público)** — SOLO la salida de `dist`. Es lo que sirve GitHub Pages y no lleva código fuente ni documentos. Se reescribe entero en cada despliegue (`push --force`).
+- **`GyM-ImperiumTech/k2-reportes-mineria` (público)** — SOLO la salida de `dist`. Es lo que sirve GitHub Pages y no lleva código fuente ni documentos. Se reescribe entero en cada despliegue (`push --force`).
 
-Enlaces en vivo: `https://josehpcabanillas.github.io/k2-reportes-mineria/reporte/zona/{norte|centro|sur}`.
+Enlaces en vivo: `https://gym-imperiumtech.github.io/k2-reportes-mineria/reporte/zona/{norte|centro|sur}`.
 
 Por qué dos repos: Pages solo publica desde repos públicos en el plan gratuito (desde uno privado exige GitHub Pro). Así el enlace se abre sin login —imprescindible para mandarlo por correo— y la fuente queda privada. **Cualquiera con la URL puede ver el reporte**; lo único que se controla es que no se indexe (`<meta name="robots" content="noindex, nofollow">` en index.html + `public/robots.txt`).
 

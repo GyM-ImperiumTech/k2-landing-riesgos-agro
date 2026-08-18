@@ -14,7 +14,7 @@ repositorio existen sus rutas y una versión heredada de un diseño anterior, na
 | **Empresa** | K2 Seguridad y Resguardo |
 | **Producto** | Landing del reporte de riesgo (3 variantes de zona) |
 | **Rubro** | Minería (riesgos) |
-| **En vivo** | https://josehpcabanillas.github.io/k2-reportes-mineria/ — **provisional, ver abajo** |
+| **En vivo** | https://gym-imperiumtech.github.io/k2-reportes-mineria/ — **provisional, ver abajo** |
 | **Servidor** | ninguno propio todavía; destino previsto: EC2 `k2-leads-app` (3.88.80.218), como las otras landings de K2 |
 | **Backend** | ninguno para los reportes. Solo la landing del formulario usa Supabase |
 | **Origen del código** | Proyecto de **Lovable** |
@@ -22,7 +22,7 @@ repositorio existen sus rutas y una versión heredada de un diseño anterior, na
 > **El despliegue actual NO sigue el estándar del equipo.** Las otras cuatro landings de K2 corren
 > en la EC2 `k2-leads-app` con un vhost de nginx por subdominio. Estos reportes están en GitHub
 > Pages, servidos desde un repositorio público aparte
-> ([`josehpcabanillas/k2-reportes-mineria`](https://github.com/josehpcabanillas/k2-reportes-mineria))
+> ([`GyM-ImperiumTech/k2-reportes-mineria`](https://github.com/GyM-ImperiumTech/k2-reportes-mineria))
 > que contiene **solo el build**. Se hizo así para poder compartir un enlace abierto antes de tener
 > subdominio. Migrarlo a `k2.com.pe` es el primer pendiente de la lista.
 

@@ -13,7 +13,7 @@ de operaciones. No hay login, no hay backend: son páginas estáticas.
 
 | | Repositorio | Contiene |
 |---|---|---|
-| Fuente | `josehpcabanillas/K2-Insight-Hub-1` (**privado**) | Código, contenido editorial, imágenes |
+| Fuente | `GyM-ImperiumTech/k2-landing-riesgos` (**privado**) | Código, contenido editorial, imágenes |
 | Sitio | `josehpcabanillas/k2-reportes-mineria` (**público**) | Solo la salida de `npm run build` |
 
 GitHub Pages publica desde el repo público. El repo del sitio **se reescribe

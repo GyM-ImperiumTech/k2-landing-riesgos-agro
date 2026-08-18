@@ -18,6 +18,12 @@ Estas tres páginas están revisadas y aprobadas en escritorio, tablet y móvil:
 **Punto de restauración:** el tag `v1.0-reporte-agosto-2026` apunta al commit exacto de ese
 estado. Es inmutable: pase lo que pase, siempre se puede volver.
 
+> **El tag es la única protección real que hay hoy.** GitHub no aplica reglas de rama
+> (`rulesets`) en repositorios privados con el plan Free de la organización — lo avisa al
+> intentar crearlas. Es decir: nada impide técnicamente un `force push` o borrar `main`, así que
+> la disciplina es manual. Si se necesita protección real, hay que subir la organización a
+> GitHub Team.
+
 ```bash
 git fetch --tags
 

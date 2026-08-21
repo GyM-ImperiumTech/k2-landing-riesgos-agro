@@ -149,7 +149,15 @@ function iniciar() {
 
   if (GA4_ID) {
     inyectar(`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`);
-    window.gtag = (...args: unknown[]) => window.dataLayer?.push(args);
+    // IMPORTANTE: gtag.js reconoce los comandos (js/config/event) SOLO si en el
+    // dataLayer encuentra el objeto `arguments` crudo, no un array. Con la forma
+    // `(...args) => push(args)` se empujaba un Array y gtag.js lo ignoraba: GA
+    // nunca se configuraba y no salía ningún `/collect`. Usamos la forma canónica.
+    window.gtag = function gtag() {
+      window.dataLayer = window.dataLayer || [];
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer.push(arguments);
+    };
     window.gtag("js", new Date());
     // `send_page_view: false`: la landing es una SPA y las vistas se envían a
     // mano, para que el path incluya la zona correcta del reporte.

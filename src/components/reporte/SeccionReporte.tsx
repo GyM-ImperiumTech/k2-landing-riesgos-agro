@@ -57,7 +57,9 @@ export function SeccionReporte({
   }, [id, nombre, numero, zona]);
 
   return (
-    <section ref={ref} id={id} className={cn("k2-fade-up scroll-mt-8", className)}>
+    // `data-bloque` deja el número visible para que el hook de compromiso
+    // (`useReporteEngagement`) calcule la profundidad máxima alcanzada.
+    <section ref={ref} id={id} data-bloque={numero} className={cn("k2-fade-up scroll-mt-8", className)}>
       {children}
     </section>
   );

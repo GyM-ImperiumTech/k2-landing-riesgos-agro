@@ -25,6 +25,7 @@ export function K2CtaFooter({ zona }: { zona?: string }) {
       href={K2_WEBSITE_URL}
       target="_blank"
       rel="noopener noreferrer"
+      data-k2-tracked="cta"
       onClick={() => track(EVENTOS.ctaK2, { zona, destino: K2_WEBSITE_URL })}
       className="k2-cta-latido group inline-flex items-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-sm font-extrabold uppercase tracking-wide text-background transition-transform hover:scale-[1.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent sm:px-9 sm:py-4 sm:text-base"
     >

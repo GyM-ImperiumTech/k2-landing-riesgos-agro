@@ -302,6 +302,7 @@ export function NoticiaHeroCarousel({
                 href={n.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-k2-tracked="fuente"
                 onClick={() =>
                   track(EVENTOS.fuenteClic, {
                     radar,

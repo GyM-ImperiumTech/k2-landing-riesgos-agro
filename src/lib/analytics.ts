@@ -13,6 +13,20 @@
  *
  * Todos los eventos se empujan SIEMPRE al `dataLayer`, incluso con GTM
  * ausente, para que al conectar GTM los disparadores ya encuentren los datos.
+ *
+ * ── Atribución ABM ──────────────────────────────────────────────────────────
+ * El link de entrada de cada campaña trae parámetros `k2_*` (tokens opacos, sin
+ * dato personal) que identifican el envío/pieza/cuenta/contacto. Se leen UNA
+ * sola vez al cargar (`capturarAtribucion`), se persisten en `sessionStorage`
+ * para que sobrevivan la navegación interna del SPA (donde la query ya no
+ * viaja) y `track()` los mergea automáticamente en CADA evento. Así todos los
+ * eventos quedan atados al envío sin tocar cada llamada.
+ *
+ * ── Cobertura de eventos (ver `EVENTOS`) ────────────────────────────────────
+ * Vista, cambio de noticia (solo manual), clic en fuente, vista de sección,
+ * clic en CTA, profundidad de scroll, tiempo de lectura activo, reporte
+ * completo, interacción con el mapa, enlaces salientes, clics de contacto y
+ * salida con la profundidad máxima alcanzada.
  */
 
 const GA4_ID = import.meta.env.VITE_GA4_ID as string | undefined;
@@ -29,7 +43,7 @@ declare global {
 export const EVENTOS = {
   /** Visita al reporte (una por carga de la landing). */
   verReporte: "reporte_view",
-  /** El visitante cambió de noticia en un carrusel. */
+  /** El visitante cambió de noticia en un carrusel (solo cambio MANUAL). */
   noticiaCambio: "reporte_noticia_slide",
   /** Clic en "Ver fuente oficial". */
   fuenteClic: "reporte_fuente_click",
@@ -37,11 +51,87 @@ export const EVENTOS = {
   seccionVista: "reporte_seccion_view",
   /** Clic en el CTA "Conocer más de K2". */
   ctaK2: "reporte_cta_k2_click",
+  /** Hito de scroll de la página (25/50/75/100 %), cada uno una sola vez. */
+  scrollDepth: "reporte_scroll_depth",
+  /** Hito de tiempo de lectura ACTIVO (15/30/60/120 s), cada uno una vez. */
+  tiempoActivo: "reporte_tiempo_activo",
+  /** El visitante llegó al último bloque (07 · Metodología y fuentes). */
+  completo: "reporte_completo",
+  /** Interacción con el Mapa de Riesgo (clic en una región/marcador). */
+  mapaInteraccion: "reporte_mapa_interaccion",
+  /** Clic en un enlace externo NO cubierto por fuente/CTA (marca, footer…). */
+  linkSaliente: "reporte_link_saliente",
+  /** Clic en enlaces de contacto (tel/mailto/WhatsApp) — alta intención. */
+  contactoClick: "reporte_contacto_click",
+  /** Salida de la página: profundidad máxima + tiempo activo total. */
+  salida: "reporte_salida",
 } as const;
 
 type Params = Record<string, string | number | boolean | undefined>;
 
 let iniciado = false;
+
+/* ── Atribución ABM ──────────────────────────────────────────────────────── */
+
+/** Parámetros de atribución que trae el link de entrada. Tokens opacos. */
+const PARAMS_ABM = [
+  "k2_eid",
+  "k2_prog",
+  "k2_ola",
+  "k2_pieza",
+  "k2_envio",
+  "k2_cuenta",
+  "k2_contacto",
+] as const;
+
+const SS_KEY_ABM = "k2_abm_atribucion";
+
+/** Atribución en memoria, mergeada en cada evento por `track()`. */
+let atribucion: Record<string, string> = {};
+
+/**
+ * Lee los `k2_*` de la URL de entrada y los deja disponibles para todos los
+ * eventos. Se corre una vez al cargar el módulo, pero es idempotente y
+ * re-ejecutable (útil en tests). La query solo viaja en el link de entrada, así
+ * que se persiste en `sessionStorage` para que sobreviva la navegación interna.
+ */
+export function capturarAtribucion() {
+  if (typeof window === "undefined") return;
+
+  let base: Record<string, string> = {};
+  try {
+    const raw = window.sessionStorage?.getItem(SS_KEY_ABM);
+    if (raw) base = JSON.parse(raw) as Record<string, string>;
+  } catch {
+    // sessionStorage puede fallar (modo privado, cuota); seguimos con la URL.
+  }
+
+  let cambio = false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    for (const k of PARAMS_ABM) {
+      const v = params.get(k);
+      if (v != null && v !== "") {
+        base[k] = v;
+        cambio = true;
+      }
+    }
+  } catch {
+    // location.search inaccesible: nos quedamos con lo persistido.
+  }
+
+  atribucion = base;
+
+  if (cambio) {
+    try {
+      window.sessionStorage?.setItem(SS_KEY_ABM, JSON.stringify(atribucion));
+    } catch {
+      // Persistir es best-effort; la atribución igual vive en memoria.
+    }
+  }
+}
+
+capturarAtribucion();
 
 function inyectar(src: string) {
   const s = document.createElement("script");
@@ -74,6 +164,10 @@ function iniciar() {
 /**
  * Registra un evento. Sin IDs configurados no hace nada más que dejarlo en el
  * `dataLayer` en memoria, así que es seguro llamarla desde cualquier parte.
+ *
+ * Cada evento arrastra automáticamente los `k2_*` de atribución ABM (si el link
+ * de entrada los traía). Los params explícitos del evento tienen prioridad
+ * sobre la atribución en caso de colisión de nombre.
  */
 export function track(evento: string, params: Params = {}) {
   if (typeof window === "undefined") return;
@@ -85,10 +179,12 @@ export function track(evento: string, params: Params = {}) {
 
   if (GA4_ID || GTM_ID) iniciar();
 
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event: evento, ...limpio });
+  const datos = { ...atribucion, ...limpio };
 
-  if (GA4_ID && window.gtag) window.gtag("event", evento, limpio);
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: evento, ...datos });
+
+  if (GA4_ID && window.gtag) window.gtag("event", evento, datos);
 }
 
 /** Visita al reporte. `zona` permite separar norte/centro/sur en los informes. */

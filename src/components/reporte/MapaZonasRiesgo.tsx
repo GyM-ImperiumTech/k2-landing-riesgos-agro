@@ -36,6 +36,12 @@ const SVG_ID_POR_NOMBRE: Record<string, string> = {
   Tacna: "tacna",
 };
 
+// Inverso del mapa anterior: del id del <path> del SVG al nombre del
+// departamento, para resolver qué región se clicó dentro del mapa.
+const NOMBRE_POR_SVG_ID: Record<string, string> = Object.fromEntries(
+  Object.entries(SVG_ID_POR_NOMBRE).map(([nombre, id]) => [id, nombre]),
+);
+
 // Centro real de cada departamento (getBBox() sobre el SVG oficial, en su
 // propio espacio de coordenadas 0–1200).
 const REGION_POS: Record<string, { x: number; y: number }> = {
@@ -138,6 +144,7 @@ function Callout({
                   href={f.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-k2-tracked="fuente"
                   onClick={() =>
                     track(EVENTOS.fuenteClic, {
                       radar: "mapa",
@@ -287,7 +294,25 @@ export function MapaZonasRiesgo({ zonas, fuente, zona: zonaReporte, className }:
 
         {/* En mobile el mapa se achica: a ancho completo competía con las
             tarjetas, que son lo que de verdad se lee. */}
-        <div ref={mapRef} className="order-1 relative mx-auto w-full max-w-[250px] self-center sm:max-w-[340px] lg:order-none lg:col-start-2 lg:row-start-1 lg:max-w-[420px]">
+        {/* Interacción con el mapa (analítica): un clic delegado resuelve si se
+            tocó un marcador (con su región) o un departamento del SVG. */}
+        <div
+          ref={mapRef}
+          onClick={(e) => {
+            const t = e.target as HTMLElement;
+            const marcador = t.closest<HTMLElement>("[data-region]");
+            if (marcador?.dataset.region) {
+              track(EVENTOS.mapaInteraccion, { zona: zonaReporte, region: marcador.dataset.region, elemento: "marcador" });
+              return;
+            }
+            const path = t.closest<SVGPathElement>("path[id]");
+            const region = path?.id ? NOMBRE_POR_SVG_ID[path.id] : undefined;
+            if (region) {
+              track(EVENTOS.mapaInteraccion, { zona: zonaReporte, region, elemento: "departamento" });
+            }
+          }}
+          className="order-1 relative mx-auto w-full max-w-[250px] self-center sm:max-w-[340px] lg:order-none lg:col-start-2 lg:row-start-1 lg:max-w-[420px]"
+        >
           <svg
             viewBox={`${MAPA_VB.x} ${MAPA_VB.y} ${MAPA_VB.w} ${MAPA_VB.h}`}
             role="img"
@@ -303,6 +328,7 @@ export function MapaZonasRiesgo({ zonas, fuente, zona: zonaReporte, className }:
               <span
                 key={z.region}
                 title={z.titulo}
+                data-region={z.region}
                 className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white"
                 style={{
                   left: `${((p.x - MAPA_VB.x) / MAPA_VB.w) * 100}%`,

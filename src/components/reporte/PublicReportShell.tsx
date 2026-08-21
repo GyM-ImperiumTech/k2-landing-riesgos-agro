@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CornerBrackets } from "@/components/k2/CornerBrackets";
+import { useReporteEngagement } from "@/hooks/useReporteEngagement";
 import { K2CtaFooter } from "@/components/reporte/K2CtaFooter";
 import { ReportEmergencyNumbers } from "@/components/reporte/ReportBrandFooter";
 // Lockup oficial para fondo oscuro (k² + "SEGURIDAD Y RESGUARDO"). Reemplaza
@@ -30,6 +31,10 @@ export function PublicReportShell({
   cierre?: ReactNode;
   children: ReactNode;
 }) {
+  // Medición de compromiso a nivel de página (scroll, tiempo activo, salida,
+  // enlaces salientes/contacto). Montada una sola vez aquí, en el armazón.
+  useReporteEngagement(zona);
+
   return (
     <div className="k2-landing relative min-h-screen overflow-x-hidden bg-background">
       {/* Fondo con imagen a opacidad mínima + degradado, para dar más

@@ -21,6 +21,17 @@ const queryClient = new QueryClient();
 // que fijar la ruta desde fuera no funciona y BrowserRouter caía en el 404.
 // En producción la variable no existe y todo sigue con BrowserRouter.
 const RUTA_PREVIEW = import.meta.env.VITE_PREVIEW_RUTA as string | undefined;
+
+// Un solo build sirve las 3 zonas desde subdominios distintos que apuntan a la
+// misma EC2 (reporte-norte / reporte-centro / reporte-sur .k2.com.pe). Derivamos
+// la zona del hostname para redirigir la raíz `/` a la landing que corresponde.
+// Norte es el default: cubre `reporte-norte`, `localhost` y GitHub Pages.
+const zonaDesdeHost = (): "norte" | "centro" | "sur" => {
+  const host = window.location.hostname;
+  if (host.startsWith("reporte-centro")) return "centro";
+  if (host.startsWith("reporte-sur")) return "sur";
+  return "norte";
+};
 const Router = ({ children }: { children: ReactNode }) =>
   RUTA_PREVIEW ? (
     <MemoryRouter initialEntries={[RUTA_PREVIEW]}>{children}</MemoryRouter>
@@ -42,7 +53,7 @@ const App = () => (
       <Sonner />
       <Router>
         <Routes>
-          <Route path="/" element={<Navigate to="/reporte/zona/norte" replace />} />
+          <Route path="/" element={<Navigate to={`/reporte/zona/${zonaDesdeHost()}`} replace />} />
           <Route path="/suscribirse-mineria" element={<SuscribirseMineria />} />
           <Route path="/reporte/zona/:zona" element={<NoticiasZona />} />
           <Route path="/reporte/noticia/:zona" element={<NoticiaZonaCorta />} />

@@ -1,0 +1,20 @@
+# Emisión del certificado TLS para la landing de reportes de riesgos.
+# UN solo certificado con los 3 subdominios como SAN (Subject Alternative Names).
+# El dominio primario es reporte-norte.k2.com.pe (el que se pasa primero); los
+# certificados quedan en /etc/letsencrypt/live/reporte-norte.k2.com.pe/.
+#
+# Requisitos previos:
+#   - Los 3 registros DNS (A) ya apuntan a la EC2 3.88.80.218 (hecho).
+#   - El vhost reporte-riesgos.nginx.conf ya está colocado y `nginx -t` pasa.
+#   - certbot con el plugin de nginx instalado en la EC2.
+#
+# PRODUCCIÓN: este comando toca el nginx en producción y emite un cert real.
+# Requiere OK de Aaron antes de ejecutarlo.
+
+sudo certbot --nginx \
+  -d reporte-norte.k2.com.pe \
+  -d reporte-centro.k2.com.pe \
+  -d reporte-sur.k2.com.pe
+
+# Prueba de renovación (no toca nada, solo simula):
+#   sudo certbot renew --dry-run

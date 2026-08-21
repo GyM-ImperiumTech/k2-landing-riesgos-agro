@@ -133,6 +133,39 @@ export function capturarAtribucion() {
 
 capturarAtribucion();
 
+/* ── Beacon de primera parte (Capa B) ────────────────────────────────────────
+ * Además de dataLayer/gtag, replicamos el evento a un endpoint del MISMO origen
+ * (`/abm-beacon`) para tener un registro propio, independiente de GA. Solo se
+ * dispara cuando la visita es ABM real (hay `k2_eid` en la atribución); sin él
+ * no se envía nada, para que el log quede limpio de tráfico casual. Es
+ * fire-and-forget: nunca bloquea ni rompe si falla. */
+function dispararBeacon(evento: string, datos: Params) {
+  if (typeof window === "undefined") return;
+  // Solo ABM real: sin `k2_eid` no hay beacon.
+  if (!atribucion.k2_eid) return;
+
+  try {
+    const qs = new URLSearchParams();
+    qs.set("ev", evento);
+    for (const [k, v] of Object.entries(datos)) {
+      if (typeof v === "string" || typeof v === "number") {
+        qs.set(k, String(v));
+      }
+    }
+    const url = `/abm-beacon?${qs.toString()}`;
+
+    if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
+      navigator.sendBeacon(url);
+    } else {
+      fetch(url, { method: "POST", keepalive: true }).catch(() => {
+        // best-effort: nunca romper por el beacon.
+      });
+    }
+  } catch {
+    // best-effort: nunca romper por el beacon.
+  }
+}
+
 function inyectar(src: string) {
   const s = document.createElement("script");
   s.async = true;
@@ -193,6 +226,9 @@ export function track(evento: string, params: Params = {}) {
   window.dataLayer.push({ event: evento, ...datos });
 
   if (GA4_ID && window.gtag) window.gtag("event", evento, datos);
+
+  // Capa B: beacon de primera parte, independiente de GA (fire-and-forget).
+  dispararBeacon(evento, datos);
 }
 
 /** Visita al reporte. `zona` permite separar norte/centro/sur en los informes. */

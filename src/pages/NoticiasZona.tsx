@@ -6,6 +6,7 @@ import { PublicReportShell } from "@/components/reporte/PublicReportShell";
 import { PortadaReporte } from "@/components/reporte/PortadaReporte";
 import { ZONA_LABEL } from "@/data/prospectosMineria";
 import { trackVistaReporte } from "@/lib/analytics";
+import { zonaDesdeHost } from "@/lib/zona";
 import type { ZonaMinera } from "@/types/k2";
 // Foto oficial de portada (equipo K2 saliendo del socavón), recortada por
 // debajo de las máscaras a partir de `AGENTES PORTADA MINA.png`.
@@ -21,8 +22,11 @@ function esZonaValida(zona: string | undefined): zona is ZonaMinera {
 }
 
 export default function NoticiasZona() {
+  // Si la ruta trae `:zona` (p. ej. /reporte/zona/centro) se usa ese valor; en
+  // la raíz `/` (subdominio pelado) no hay param y la zona se deriva del host.
   const { zona } = useParams();
-  const zonaValida = esZonaValida(zona) ? zona : undefined;
+  const zonaResuelta = zona ?? zonaDesdeHost();
+  const zonaValida = esZonaValida(zonaResuelta) ? zonaResuelta : undefined;
 
   useEffect(() => {
     if (!zonaValida) return;

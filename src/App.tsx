@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, MemoryRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -13,6 +13,10 @@ import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
 
+// Deriva la zona del hostname; ver `src/lib/zona.ts`. Se reexporta para no
+// romper importaciones previas y por si otras piezas la necesitan.
+export { zonaDesdeHost } from "@/lib/zona";
+
 // Build de previsualización: cuando se compila con `VITE_PREVIEW_RUTA`, el
 // router deja de leer la URL del navegador y arranca directo en esa ruta. Hace
 // falta para las previsualizaciones autocontenidas que se comparten con el
@@ -22,16 +26,6 @@ const queryClient = new QueryClient();
 // En producción la variable no existe y todo sigue con BrowserRouter.
 const RUTA_PREVIEW = import.meta.env.VITE_PREVIEW_RUTA as string | undefined;
 
-// Un solo build sirve las 3 zonas desde subdominios distintos que apuntan a la
-// misma EC2 (reporte-norte / reporte-centro / reporte-sur .k2.com.pe). Derivamos
-// la zona del hostname para redirigir la raíz `/` a la landing que corresponde.
-// Norte es el default: cubre `reporte-norte`, `localhost` y GitHub Pages.
-const zonaDesdeHost = (): "norte" | "centro" | "sur" => {
-  const host = window.location.hostname;
-  if (host.startsWith("reporte-centro")) return "centro";
-  if (host.startsWith("reporte-sur")) return "sur";
-  return "norte";
-};
 const Router = ({ children }: { children: ReactNode }) =>
   RUTA_PREVIEW ? (
     <MemoryRouter initialEntries={[RUTA_PREVIEW]}>{children}</MemoryRouter>
@@ -53,7 +47,10 @@ const App = () => (
       <Sonner />
       <Router>
         <Routes>
-          <Route path="/" element={<Navigate to={`/reporte/zona/${zonaDesdeHost()}`} replace />} />
+          {/* El subdominio pelado (reporte-sur.k2.com.pe/) renderiza su reporte
+              directamente, sin redirigir: la zona se deriva del hostname dentro
+              de NoticiasZona. Se mantiene /reporte/zona/:zona por compatibilidad. */}
+          <Route path="/" element={<NoticiasZona />} />
           <Route path="/suscribirse-mineria" element={<SuscribirseMineria />} />
           <Route path="/reporte/zona/:zona" element={<NoticiasZona />} />
           <Route path="/reporte/noticia/:zona" element={<NoticiaZonaCorta />} />

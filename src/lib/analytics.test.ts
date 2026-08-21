@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { track, capturarAtribucion, EVENTOS } from "./analytics";
 
 /**
@@ -69,5 +69,57 @@ describe("track() + atribución ABM", () => {
     const ev = eventos().at(-1)!;
     expect(ev).toMatchObject({ event: "evento_z", a: 1 });
     expect(Object.keys(ev).some((k) => k.startsWith("k2_"))).toBe(false);
+  });
+});
+
+/**
+ * Contrato del beacon de primera parte (Capa B): solo se dispara cuando la
+ * visita es ABM real (hay `k2_eid`), a `/abm-beacon` con el nombre del evento y
+ * los params (atribución + propios) en la querystring.
+ */
+describe("track() + beacon de primera parte (/abm-beacon)", () => {
+  let sendBeacon: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    sendBeacon = vi.fn(() => true);
+    Object.defineProperty(navigator, "sendBeacon", {
+      value: sendBeacon,
+      configurable: true,
+      writable: true,
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("con k2_eid presente dispara el beacon a /abm-beacon con ev y params", () => {
+    window.sessionStorage.setItem(
+      "k2_abm_atribucion",
+      JSON.stringify({ k2_eid: "E123", k2_cuenta: "acme" }),
+    );
+    capturarAtribucion();
+
+    track(EVENTOS.seccionVista, { zona: "sur", seccion_numero: 3 });
+
+    expect(sendBeacon).toHaveBeenCalledTimes(1);
+    const url = String(sendBeacon.mock.calls[0][0]);
+    const [path, query] = url.split("?");
+    expect(path).toBe("/abm-beacon");
+    const qs = new URLSearchParams(query);
+    expect(qs.get("ev")).toBe(EVENTOS.seccionVista);
+    expect(qs.get("k2_eid")).toBe("E123");
+    expect(qs.get("k2_cuenta")).toBe("acme");
+    expect(qs.get("zona")).toBe("sur");
+    expect(qs.get("seccion_numero")).toBe("3");
+  });
+
+  it("sin k2_eid NO dispara el beacon", () => {
+    window.sessionStorage.clear();
+    capturarAtribucion();
+
+    track(EVENTOS.seccionVista, { zona: "norte" });
+
+    expect(sendBeacon).not.toHaveBeenCalled();
   });
 });

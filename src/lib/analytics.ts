@@ -65,6 +65,8 @@ export const EVENTOS = {
   contactoClick: "reporte_contacto_click",
   /** Salida de la página: profundidad máxima + tiempo activo total. */
   salida: "reporte_salida",
+  /** Envío del formulario de lead al final del reporte (alta intención). */
+  leadForm: "reporte_lead_form",
 } as const;
 
 type Params = Record<string, string | number | boolean | undefined>;
@@ -132,6 +134,15 @@ export function capturarAtribucion() {
 }
 
 capturarAtribucion();
+
+/**
+ * Devuelve la atribución ABM capturada (`k2_*`), para que otros módulos —p. ej.
+ * el formulario de lead— la incluyan en su payload sin volver a parsear la URL.
+ * Se entrega una copia para que nadie mute el estado interno del módulo.
+ */
+export function getAtribucion(): Record<string, string> {
+  return { ...atribucion };
+}
 
 /* ── Beacon de primera parte (Capa B) ────────────────────────────────────────
  * Además de dataLayer/gtag, replicamos el evento a un endpoint del MISMO origen

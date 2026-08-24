@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { CornerBrackets } from "@/components/k2/CornerBrackets";
 import { useReporteEngagement } from "@/hooks/useReporteEngagement";
 import { K2CtaFooter } from "@/components/reporte/K2CtaFooter";
+import { ReporteLeadForm } from "@/components/reporte/ReporteLeadForm";
 import { ReportEmergencyNumbers } from "@/components/reporte/ReportBrandFooter";
 // Lockup oficial para fondo oscuro (k² + "SEGURIDAD Y RESGUARDO"). Reemplaza
 // a `k2-logo.png.asset.json`, cuya URL solo resolvía dentro de Lovable.
@@ -74,6 +75,9 @@ export function PublicReportShell({
         <K2CtaFooter zona={zona} />
 
         {cierre}
+
+        {/* Captura de lead: último bloque de contenido, antes del footer de marca. */}
+        <ReporteLeadForm zona={zona} />
       </main>
 
       {/* Footer: los números de emergencia cierran la página, a todo el ancho. */}

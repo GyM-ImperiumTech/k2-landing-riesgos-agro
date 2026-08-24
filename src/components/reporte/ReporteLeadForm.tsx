@@ -80,6 +80,9 @@ export function ReporteLeadForm({ zona }: { zona?: string }) {
       if (typeof window !== "undefined" && window.gtag) {
         window.gtag("event", "generate_lead", { method: "reporte_riesgo_abm" });
       }
+      if (typeof window !== "undefined" && typeof window.fbq === "function") {
+        window.fbq("track", "Lead", { content_name: "reporte_riesgo_abm" });
+      }
       setEstado("ok");
     } catch {
       // Fallo de red o del servidor: se puede reintentar sin perder lo tipeado.

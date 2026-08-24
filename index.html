@@ -2,6 +2,24 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <!-- Píxel de Meta (K2 comercial unificado). Se carga async/no bloqueante y
+         dispara PageView en toda visita: esta es una landing noindex de pauta,
+         así que el retargeting no se gatea. Mismo ID que minería/agro/observatorio. -->
+    <link rel="preconnect" href="https://connect.facebook.net">
+    <!-- Meta Pixel Code -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1290749182534707');
+      fbq('track', 'PageView');
+    </script>
+    <!-- End Meta Pixel Code -->
     <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>K2 Risk Intelligence</title>
@@ -23,6 +41,12 @@
   <meta property="og:type" content="website">
 </head>
   <body>
+    <!-- Meta Pixel fallback (sin JS). Va en <body>: el parser estricto de Vite
+         no permite <img> dentro del <noscript> del <head>. -->
+    <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=1290749182534707&ev=PageView&noscript=1"
+      alt=""
+    /></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
